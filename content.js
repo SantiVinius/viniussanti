@@ -40,7 +40,7 @@ window.SITE = {
     pt: {
       meta: {
         title: "Vínius Santi — Engenheiro de Software",
-        description: "Engenheiro de Software. Construo produtos digitais confiáveis, escaláveis e bem pensados."
+        description: "Engenheiro de Software no Asaas. Código, a IA escreve. Saber o que construir é comigo."
       },
       nav: { about: "Sobre", skills: "Stack", experience: "Experiência", work: "Projetos", contact: "Contato", menu: "Menu" },
       ui: {
@@ -174,7 +174,7 @@ window.SITE = {
     en: {
       meta: {
         title: "Vínius Santi — Software Engineer",
-        description: "Software Engineer. I build reliable, scalable and thoughtfully designed digital products."
+        description: "Software Engineer at Asaas. AI writes the code. Knowing what to build is on me."
       },
       nav: { about: "About", skills: "Stack", experience: "Experience", work: "Work", contact: "Contact", menu: "Menu" },
       ui: {
