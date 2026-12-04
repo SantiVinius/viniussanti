@@ -1,0 +1,7 @@
+# Configurações locais do Claude Code (não vão para o ar)
+.claude/
+
+# Arquivos do sistema
+.DS_Store
+Thumbs.db
+desktop.ini

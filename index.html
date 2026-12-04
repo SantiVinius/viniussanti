@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vínius Santi — Engenheiro de Software</title>
+  <meta name="description" content="Engenheiro de Software. Construo produtos digitais confiáveis, escaláveis e bem pensados." />
+
+  <!-- Pré-visualização ao compartilhar no LinkedIn / Instagram / WhatsApp -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Vínius Santi — Engenheiro de Software" />
+  <meta property="og:description" content="Engenheiro de Software. Construo produtos digitais confiáveis, escaláveis e bem pensados." />
+  <!-- <meta property="og:image" content="https://seu-dominio.com/assets/og.png" />  (imagem 1200x630) -->
+  <meta name="theme-color" content="#0a0a0b" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#fafaf9" media="(prefers-color-scheme: light)" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%236366f1'/%3E%3Cstop offset='1' stop-color='%23d946ef'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='50%25' y='54%25' text-anchor='middle' dominant-baseline='middle' font-family='monospace' font-weight='700' font-size='26' fill='white'%3E%26lt;/%26gt;%3C/text%3E%3C/svg%3E" />
+
+  <!-- Aplica tema e idioma ANTES de pintar a tela (evita "piscar") -->
+  <script>
+    (function () {
+      var d = document.documentElement;
+      d.classList.add('js');
+      var t = localStorage.getItem('theme') || 'system';
+      var dark = t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+      d.classList.toggle('dark', dark);
+      var l = localStorage.getItem('lang') || ((navigator.language || 'pt').toLowerCase().startsWith('pt') ? 'pt' : 'en');
+      d.lang = l === 'pt' ? 'pt-BR' : 'en';
+    })();
+  </script>
+
+  <!-- Fontes -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Caveat:wght@500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+            hand: ['Caveat', 'cursive']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root { --accent-1: #6366f1; --accent-2: #a855f7; --accent-3: #d946ef; }
+    html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
+    [hidden] { display: none !important; } /* esconder sempre vence as classes de layout */
+    body { font-feature-settings: "ss01", "cv11"; }
+
+    /* Texto com gradiente (use <span class="grad">) */
+    .grad {
+      background: linear-gradient(100deg, var(--accent-1), var(--accent-2) 50%, var(--accent-3));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+
+    /* Brilho de fundo do hero */
+    .glow {
+      position: absolute; inset: -20% -10% auto; height: 120%; pointer-events: none; z-index: -1;
+      background:
+        radial-gradient(40% 50% at 20% 30%, rgb(99 102 241 / .18), transparent 70%),
+        radial-gradient(35% 45% at 80% 20%, rgb(217 70 239 / .14), transparent 70%);
+      filter: blur(20px);
+    }
+    .dark .glow {
+      background:
+        radial-gradient(40% 50% at 20% 30%, rgb(99 102 241 / .28), transparent 70%),
+        radial-gradient(35% 45% at 80% 20%, rgb(217 70 239 / .18), transparent 70%);
+    }
+    /* Grade sutil */
+    .grid-bg {
+      position: absolute; inset: 0; z-index: -1; pointer-events: none;
+      background-image:
+        linear-gradient(to right, rgb(120 120 140 / .08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgb(120 120 140 / .08) 1px, transparent 1px);
+      background-size: 56px 56px;
+      mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 30%, transparent 80%);
+      -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 30%, transparent 80%);
+    }
+
+    /* Anel animado do avatar */
+    .ring-grad { background: conic-gradient(from var(--a, 0deg), var(--accent-1), var(--accent-3), var(--accent-2), var(--accent-1)); animation: spin 8s linear infinite; }
+    @property --a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+    @keyframes spin { to { --a: 360deg; } }
+
+    /* Status "disponível" pulsando */
+    .pulse-dot::after { content: ""; position: absolute; inset: 0; border-radius: 9999px; background: inherit; animation: ping 1.8s cubic-bezier(0, 0, .2, 1) infinite; }
+    @keyframes ping { 75%, 100% { transform: scale(2.4); opacity: 0; } }
+
+    /* Faixa animada (marquee) */
+    .marquee { mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent); -webkit-mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent); }
+    .marquee-track { display: flex; width: max-content; animation: marquee 40s linear infinite; }
+    .marquee:hover .marquee-track { animation-play-state: paused; }
+    @keyframes marquee { to { transform: translateX(-50%); } }
+
+    /* Aparecer ao rolar */
+    .js .reveal { opacity: 0; transform: translateY(18px); transition: opacity .8s cubic-bezier(.2, .7, .2, 1), transform .8s cubic-bezier(.2, .7, .2, 1); }
+    .js .reveal.in { opacity: 1; transform: none; }
+
+    /* "Em construção": texto sendo digitado + cursor piscando */
+    .typing { display: inline-block; overflow: hidden; white-space: nowrap; vertical-align: bottom; width: 0; animation: typing 5s steps(var(--n, 12)) infinite; }
+    @keyframes typing { 0%, 8% { width: 0; } 45%, 85% { width: calc(var(--n, 12) * 1ch); } 100% { width: 0; } }
+    .cursor { display: inline-block; width: .55em; height: 1.1em; vertical-align: text-bottom; background: currentColor; animation: blink 1s steps(1) infinite; }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    /* Link com sublinhado animado */
+    .u-link { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .35s ease; }
+    .u-link:hover { background-size: 100% 1px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .js .reveal { opacity: 1; transform: none; transition: none; }
+      .ring-grad, .pulse-dot::after { animation: none; }
+      /* .typing e .cursor ("em construção") continuam animando: são pequenos e discretos */
+      .marquee-track { animation-duration: 80s; } /* faixa continua, só que mais lenta */
+    }
+  </style>
+</head>
+
+<body class="bg-[#fafaf9] text-zinc-900 dark:bg-[#0a0a0b] dark:text-zinc-100 font-sans antialiased selection:bg-indigo-500/30 transition-colors duration-300">
+
+  <!-- ============================== NAV ============================== -->
+  <header id="top" class="fixed inset-x-0 top-0 z-50 px-3">
+    <nav class="mx-auto mt-3 flex max-w-5xl items-center justify-between gap-3 rounded-2xl border border-zinc-200/70 bg-white/70 px-4 py-2.5 backdrop-blur-xl dark:border-white/10 dark:bg-zinc-950/60">
+      <a href="#top" class="flex items-center gap-2 font-semibold tracking-tight">
+        <span class="grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-indigo-500 to-fuchsia-500 font-mono text-xs font-bold text-white" data-profile="initials">VS</span>
+        <span class="hidden sm:inline" data-profile="name">Vínius Santi</span>
+      </a>
+
+      <ul class="hidden items-center gap-1 text-sm text-zinc-600 dark:text-zinc-400 md:flex">
+        <li><a href="#about" class="rounded-lg px-3 py-1.5 transition hover:bg-zinc-100 hover:text-zinc-900 dark:hover:bg-white/5 dark:hover:text-white" data-i18n="nav.about"></a></li>
+        <li><a href="#skills" class="rounded-lg px-3 py-1.5 transition hover:bg-zinc-100 hover:text-zinc-900 dark:hover:bg-white/5 dark:hover:text-white" data-i18n="nav.skills"></a></li>
+        <li><a href="#experience" class="rounded-lg px-3 py-1.5 transition hover:bg-zinc-100 hover:text-zinc-900 dark:hover:bg-white/5 dark:hover:text-white" data-i18n="nav.experience"></a></li>
+        <li><a href="#work" class="rounded-lg px-3 py-1.5 transition hover:bg-zinc-100 hover:text-zinc-900 dark:hover:bg-white/5 dark:hover:text-white" data-i18n="nav.work"></a></li>
+        <li><a href="#contact" class="rounded-lg px-3 py-1.5 transition hover:bg-zinc-100 hover:text-zinc-900 dark:hover:bg-white/5 dark:hover:text-white" data-i18n="nav.contact"></a></li>
+      </ul>
+
+      <div class="flex items-center gap-2">
+        <!-- Idioma -->
+        <button id="lang-btn" type="button" class="h-8 rounded-lg border border-zinc-200 px-2.5 font-mono text-xs font-medium transition hover:bg-zinc-100 dark:border-white/10 dark:hover:bg-white/5">EN</button>
+
+        <!-- Tema: sistema / claro / escuro -->
+        <div class="flex rounded-lg border border-zinc-200 p-0.5 dark:border-white/10" role="group">
+          <button type="button" data-theme-btn="system" class="theme-btn grid h-7 w-7 place-items-center rounded-md text-zinc-500 transition">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+          </button>
+          <button type="button" data-theme-btn="light" class="theme-btn grid h-7 w-7 place-items-center rounded-md text-zinc-500 transition">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          </button>
+          <button type="button" data-theme-btn="dark" class="theme-btn grid h-7 w-7 place-items-center rounded-md text-zinc-500 transition">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+
+        <!-- Menu mobile -->
+        <button id="menu-btn" type="button" aria-expanded="false" class="grid h-8 w-8 place-items-center rounded-lg border border-zinc-200 transition hover:bg-zinc-100 dark:border-white/10 dark:hover:bg-white/5 md:hidden">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Painel do menu mobile -->
+    <div id="mobile-menu" class="mt-2 hidden rounded-2xl border border-zinc-200/70 bg-white/90 p-2 backdrop-blur-xl dark:border-white/10 dark:bg-zinc-950/90 md:hidden">
+      <a href="#about" class="block rounded-lg px-4 py-3 hover:bg-zinc-100 dark:hover:bg-white/5" data-i18n="nav.about"></a>
+      <a href="#skills" class="block rounded-lg px-4 py-3 hover:bg-zinc-100 dark:hover:bg-white/5" data-i18n="nav.skills"></a>
+      <a href="#experience" class="block rounded-lg px-4 py-3 hover:bg-zinc-100 dark:hover:bg-white/5" data-i18n="nav.experience"></a>
+      <a href="#work" class="block rounded-lg px-4 py-3 hover:bg-zinc-100 dark:hover:bg-white/5" data-i18n="nav.work"></a>
+      <a href="#contact" class="block rounded-lg px-4 py-3 hover:bg-zinc-100 dark:hover:bg-white/5" data-i18n="nav.contact"></a>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============================== HERO ============================== -->
+    <section class="relative isolate overflow-hidden">
+      <div class="glow"></div>
+      <div class="grid-bg"></div>
+
+      <div class="mx-auto grid min-h-[100svh] max-w-5xl items-center gap-12 px-6 pb-16 pt-32 md:grid-cols-[1fr_auto]">
+        <div>
+          <!-- Status + hora local -->
+          <div class="reveal mb-8 flex flex-wrap items-center gap-3 text-xs">
+            <span class="inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-white/60 px-3 py-1.5 font-medium dark:border-white/10 dark:bg-white/5">
+              <span id="status-dot" class="pulse-dot relative h-2 w-2 rounded-full bg-emerald-500"></span>
+              <span id="status-text"></span>
+            </span>
+            <span class="font-mono text-zinc-500"><span id="local-time">--:--</span> <span data-i18n="ui.localTime"></span></span>
+          </div>
+
+          <p class="reveal mb-3 text-lg text-zinc-500 dark:text-zinc-400" data-i18n="hero.greeting"></p>
+          <h1 class="reveal text-5xl font-semibold leading-[1.05] tracking-tight sm:text-6xl md:text-7xl" data-i18n="hero.title"></h1>
+          <p class="reveal mt-6 max-w-xl text-lg leading-relaxed text-zinc-600 dark:text-zinc-400" data-i18n="hero.tagline"></p>
+
+          <div class="reveal mt-10 flex flex-wrap items-center gap-3">
+            <a href="#contact" class="group inline-flex items-center gap-2 rounded-xl bg-zinc-900 px-5 py-3 text-sm font-medium text-white shadow-lg shadow-indigo-500/10 transition hover:-translate-y-0.5 hover:bg-zinc-800 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+              <span data-i18n="hero.ctaPrimary"></span>
+            </a>
+            <a href="#experience" class="group inline-flex items-center gap-2 rounded-xl border border-zinc-300 px-5 py-3 text-sm font-medium transition hover:-translate-y-0.5 hover:border-zinc-400 dark:border-white/15 dark:hover:border-white/30">
+              <span data-i18n="hero.ctaSecondary"></span>
+              <svg class="h-4 w-4 transition group-hover:translate-y-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
+            </a>
+
+            <span class="mx-1 hidden h-6 w-px bg-zinc-300 dark:bg-white/15 sm:block"></span>
+
+            <div class="flex items-center gap-1 text-zinc-500">
+              <a data-link="github" aria-label="GitHub" class="grid h-10 w-10 place-items-center rounded-lg transition hover:bg-zinc-100 hover:text-zinc-900 dark:hover:bg-white/5 dark:hover:text-white">
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+              </a>
+              <a data-link="linkedin" aria-label="LinkedIn" class="grid h-10 w-10 place-items-center rounded-lg transition hover:bg-zinc-100 hover:text-zinc-900 dark:hover:bg-white/5 dark:hover:text-white">
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+              </a>
+              <a data-link="instagram" aria-label="Instagram" class="grid h-10 w-10 place-items-center rounded-lg transition hover:bg-zinc-100 hover:text-zinc-900 dark:hover:bg-white/5 dark:hover:text-white">
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><path d="M17.5 6.5h.01"/></svg>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Avatar + anotação manuscrita -->
+        <div class="reveal relative mx-auto hidden md:block">
+          <div class="ring-grad rounded-full p-[3px]">
+            <div id="avatar" class="grid h-56 w-56 place-items-center overflow-hidden rounded-full bg-zinc-100 font-mono text-5xl font-semibold text-zinc-400 dark:bg-zinc-900 dark:text-zinc-600 lg:h-64 lg:w-64"></div>
+          </div>
+          <div class="absolute -bottom-16 right-0 flex items-end gap-1 text-zinc-500 dark:text-zinc-400">
+            <svg class="mb-5 h-10 w-10 -scale-x-100" viewBox="0 0 50 50" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 40C15 15 30 8 45 10"/><path d="M37 4l8 6-7 7"/></svg>
+            <p class="whitespace-nowrap font-hand text-2xl leading-6" data-i18n="hero.note"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== MARQUEE ============================== -->
+    <div class="marquee overflow-hidden border-y border-zinc-200 py-5 dark:border-white/10" aria-hidden="true">
+      <div id="marquee-track" class="marquee-track font-mono text-sm uppercase tracking-widest text-zinc-400 dark:text-zinc-500"></div>
+    </div>
+
+    <!-- ============================== SOBRE ============================== -->
+    <section id="about" class="mx-auto max-w-5xl scroll-mt-24 px-6 py-28">
+      <div class="grid gap-10 md:grid-cols-[200px_1fr]">
+        <p class="reveal font-mono text-sm text-zinc-500"><span class="grad">01</span> / <span data-i18n="about.label"></span></p>
+        <div>
+          <div class="reveal space-y-4 text-lg leading-relaxed text-zinc-600 dark:text-zinc-400" data-i18n="about.body"></div>
+          <dl id="facts" class="mt-12 grid grid-cols-3 gap-4 border-t border-zinc-200 pt-8 dark:border-white/10"></dl>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== O QUE FAÇO / STACK ============================== -->
+    <section id="skills" class="mx-auto max-w-5xl scroll-mt-24 px-6 py-28">
+      <div class="grid gap-10 md:grid-cols-[200px_1fr]">
+        <p class="reveal font-mono text-sm text-zinc-500"><span class="grad">02</span> / <span data-i18n="skills.label"></span></p>
+        <div>
+          <ol id="services" class="grid gap-px overflow-hidden rounded-2xl border border-zinc-200 bg-zinc-200 dark:border-white/10 dark:bg-white/10 sm:grid-cols-2"></ol>
+
+          <h3 class="reveal mt-16 font-mono text-sm uppercase tracking-widest text-zinc-500" data-i18n="skills.stackTitle"></h3>
+          <div id="stack" class="mt-6 space-y-5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== EXPERIÊNCIA ============================== -->
+    <section id="experience" class="mx-auto max-w-5xl scroll-mt-24 px-6 py-28">
+      <div class="grid gap-10 md:grid-cols-[200px_1fr]">
+        <p class="reveal font-mono text-sm text-zinc-500"><span class="grad">03</span> / <span data-i18n="experience.label"></span></p>
+        <div>
+          <ol id="experience-list" class="relative space-y-10 border-l border-zinc-200 pl-8 dark:border-white/10"></ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== PROJETOS ============================== -->
+    <section id="work" class="mx-auto max-w-5xl scroll-mt-24 px-6 py-28">
+      <div class="grid gap-10 md:grid-cols-[200px_1fr]">
+        <p class="reveal font-mono text-sm text-zinc-500"><span class="grad">04</span> / <span data-i18n="projects.label"></span></p>
+        <div>
+          <h2 class="reveal text-3xl font-semibold tracking-tight sm:text-4xl" data-i18n="projects.title"></h2>
+          <div id="projects" class="mt-10 border-b border-zinc-200 dark:border-white/10"></div>
+          <a id="projects-more" data-link="github" class="reveal u-link mt-8 inline-flex items-center gap-2 text-sm font-medium">
+            <span data-i18n="projects.viewAll"></span>
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10M7 17 17 7"/></svg>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== COMO TRABALHO ============================== -->
+    <section class="mx-auto max-w-5xl px-6 py-28">
+      <div class="grid gap-10 md:grid-cols-[200px_1fr]">
+        <p class="reveal font-mono text-sm text-zinc-500"><span class="grad">05</span> / <span data-i18n="process.label"></span></p>
+        <div>
+          <ol id="process" class="grid gap-8 sm:grid-cols-2 lg:grid-cols-4"></ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== CONTATO / CTA ============================== -->
+    <section id="contact" class="scroll-mt-24 px-4 pb-10 pt-16 sm:px-6">
+      <div class="relative isolate mx-auto max-w-5xl overflow-hidden rounded-3xl border border-zinc-200 bg-white px-6 py-20 text-center dark:border-white/10 dark:bg-zinc-950 sm:px-12">
+        <div class="glow"></div>
+        <p class="reveal font-hand text-2xl text-zinc-500" data-i18n="contact.kicker"></p>
+        <h2 class="reveal mt-4 text-4xl font-semibold leading-tight tracking-tight sm:text-5xl" data-i18n="contact.title"></h2>
+        <p class="reveal mx-auto mt-6 max-w-xl text-balance text-lg text-zinc-600 dark:text-zinc-400" data-i18n="contact.body"></p>
+
+        <div class="reveal mt-10 flex flex-wrap items-center justify-center gap-3">
+          <a data-link="email" class="inline-flex items-center gap-2 rounded-xl bg-zinc-900 px-6 py-3.5 text-sm font-medium text-white transition hover:-translate-y-0.5 hover:bg-zinc-800 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+            <span data-i18n="contact.email"></span>
+          </a>
+          <button id="copy-email" type="button" class="inline-flex items-center gap-2 rounded-xl border border-zinc-300 px-6 py-3.5 text-sm font-medium transition hover:-translate-y-0.5 hover:border-zinc-400 dark:border-white/15 dark:hover:border-white/30">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+            <span id="copy-label" data-i18n="contact.copy"></span>
+          </button>
+        </div>
+
+        <p class="reveal mt-10 text-sm text-zinc-500" data-i18n="contact.or"></p>
+        <div class="reveal mt-3 flex items-center justify-center gap-6 text-sm font-medium">
+          <a data-link="linkedin" class="u-link">LinkedIn ↗</a>
+          <a data-link="instagram" class="u-link">Instagram ↗</a>
+          <a data-link="github" class="u-link">GitHub ↗</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============================== RODAPÉ ============================== -->
+  <footer class="mx-auto flex max-w-5xl flex-col items-center justify-between gap-3 px-6 py-10 text-sm text-zinc-500 sm:flex-row">
+    <p>© <span id="year"></span> <span data-profile="name"></span> · <span data-i18n="footer.built"></span></p>
+    <a href="#top" class="u-link" data-i18n="footer.top"></a>
+  </footer>
+
+  <script src="content.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
