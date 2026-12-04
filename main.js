@@ -216,6 +216,25 @@
     setTimeout(() => (label.textContent = t('contact.copy')), 2000);
   });
 
+  /* -------------------- Links internos sem "#" na URL -------------------- */
+  // Rola até a seção sem deixar "#sobre", "#top" etc. na barra de endereço.
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const cleanUrl = () => history.replaceState(null, '', location.pathname + location.search);
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    const id = a.getAttribute('href').slice(1);
+    const target = id === 'top' || !id ? null : document.getElementById(id);
+    if (id && id !== 'top' && !target) return;
+    e.preventDefault();
+    const behavior = reduceMotion.matches ? 'auto' : 'smooth';
+    if (target) target.scrollIntoView({ behavior, block: 'start' });
+    else window.scrollTo({ top: 0, behavior });
+    cleanUrl();
+  });
+  // Quem chegar por um link antigo com "#" ainda vai para a seção; depois o endereço é limpo.
+  if (location.hash) setTimeout(cleanUrl, 0);
+
   /* ---------------------------- Menu mobile ---------------------------- */
   const menu = $('#mobile-menu');
   const menuBtn = $('#menu-btn');
