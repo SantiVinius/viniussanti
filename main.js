@@ -1,5 +1,5 @@
 /* =====================================================================
-   Comportamento do site: tema, idioma, relógio, animações e listas.
+   Comportamento do site: tema, relógio, animações, listas e contato.
    Você não precisa editar este arquivo — o conteúdo fica em content.js.
    ===================================================================== */
 (function () {
@@ -8,9 +8,7 @@
   const root = document.documentElement;
   const $ = (sel, el = document) => el.querySelector(sel);
   const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
-
-  let lang = root.lang.startsWith('pt') ? 'pt' : 'en';
-  const t = (path) => path.split('.').reduce((o, k) => (o ? o[k] : undefined), S.i18n[lang]);
+  const t = (path) => path.split('.').reduce((o, k) => (o ? o[k] : undefined), S.text);
 
   /* ---------------------------- Animações ---------------------------- */
   const io = 'IntersectionObserver' in window
@@ -21,22 +19,46 @@
   const observe = (scope = document) =>
     $$('.reveal:not(.in)', scope).forEach((el) => (io ? io.observe(el) : el.classList.add('in')));
 
-  /* ------------------------------ Perfil ----------------------------- */
+  /* ------------------------------ Textos ------------------------------ */
+  function applyText() {
+    $$('[data-i18n]').forEach((el) => {
+      const v = t(el.dataset.i18n);
+      if (typeof v === 'string') el.innerHTML = v;
+    });
+    $('#status-text').textContent = P.available ? t('hero.statusOn') : t('hero.statusOff');
+    $('#menu-btn').setAttribute('aria-label', t('nav.menu'));
+    $$('[data-theme-btn]').forEach((b) => {
+      const label = t('ui.theme.' + b.dataset.themeBtn);
+      b.setAttribute('aria-label', label);
+      b.title = label;
+    });
+    $('#wa-float').setAttribute('aria-label', t('contact.float'));
+  }
+
+  /* --------------------------- Perfil e links --------------------------- */
   function applyProfile() {
     $$('[data-profile]').forEach((el) => (el.textContent = P[el.dataset.profile] || ''));
 
+    // O número do WhatsApp só é montado aqui, no navegador — não fica escrito no HTML.
+    const wa = (P.whatsapp || '').replace(/\D/g, '');
+    const whatsapp = wa ? `https://wa.me/${wa}?text=${encodeURIComponent(t('contact.message'))}` : '';
+    const email = P.email ? `mailto:${P.email}?subject=${encodeURIComponent(t('contact.subject'))}` : '';
     const links = {
-      email: P.email ? 'mailto:' + P.email : '', // o assunto é adicionado em applyLang (muda com o idioma)
-      linkedin: P.linkedin,
-      instagram: P.instagram,
-      github: P.github
+      whatsapp,
+      email,
+      quote: whatsapp || email, // "Solicitar orçamento": WhatsApp se houver, senão e-mail
+      linkedin: P.linkedin
     };
     $$('[data-link]').forEach((a) => {
       const href = links[a.dataset.link];
       if (!href) { a.hidden = true; return; }
       a.href = href;
-      if (a.dataset.link !== 'email') { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+      if (!href.startsWith('mailto:')) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
     });
+
+    // Sem WhatsApp, o e-mail vira o botão principal do contato
+    if (!whatsapp) $('#contact [data-link="email"]').className =
+      'inline-flex items-center gap-2 rounded-xl bg-zinc-900 px-6 py-3.5 text-sm font-medium text-white transition hover:-translate-y-0.5 hover:bg-zinc-800 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200';
 
     const avatar = $('#avatar');
     avatar.innerHTML = P.photo
@@ -51,56 +73,24 @@
   }
 
   /* --------------------------- Listas (render) --------------------------- */
-  const tag = (txt) =>
-    `<span class="rounded-md border border-zinc-200 px-2 py-0.5 font-mono text-[11px] text-zinc-500 dark:border-white/10 dark:text-zinc-400">${txt}</span>`;
+  const check = `<svg class="mt-0.5 h-5 w-5 shrink-0 text-indigo-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`;
 
   function renderLists() {
     // Faixa animada (duplicada para o loop ficar contínuo)
     const items = S.marquee.map((x) => `<span class="flex items-center gap-10 pr-10">${x}<span class="text-indigo-400/60">✦</span></span>`).join('');
     $('#marquee-track').innerHTML = items + items;
 
-    // Números do "Sobre"
-    $('#facts').innerHTML = t('about.facts').map((f) => `
-      <div class="reveal">
-        <dt class="sr-only">${f.label}</dt>
-        <dd class="text-3xl font-semibold tracking-tight sm:text-4xl">${f.value}</dd>
-        <dd class="mt-1 text-sm text-zinc-500">${f.label}</dd>
-      </div>`).join('');
-
-    // Serviços numerados
-    const services = t('skills.services');
-    $('#services').innerHTML = services.map((s, i) => `
-      <li class="reveal group ${i === services.length - 1 && services.length % 2 ? 'sm:col-span-2' : ''} bg-[#fafaf9] p-6 transition-colors hover:bg-white dark:bg-[#0a0a0b] dark:hover:bg-zinc-900/60">
+    // Serviços
+    const services = t('services.items');
+    $('#services-list').innerHTML = services.map((s, i) => `
+      <li class="reveal ${i === services.length - 1 && services.length % 2 ? 'sm:col-span-2' : ''} bg-[#fafaf9] p-6 transition-colors hover:bg-white dark:bg-[#0a0a0b] dark:hover:bg-zinc-900/60">
         <span class="font-mono text-xs text-zinc-400">0${i + 1}</span>
         <h3 class="mt-3 text-lg font-medium">${s.title}</h3>
         <p class="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">${s.desc}</p>
       </li>`).join('');
 
-    // Stack por grupo
-    $('#stack').innerHTML = S.stack.map((g) => `
-      <div class="reveal grid gap-3 sm:grid-cols-[160px_1fr] sm:items-baseline">
-        <p class="text-sm font-medium text-zinc-500">${t('skills.groups.' + g.key) || g.key}</p>
-        <div class="flex flex-wrap gap-2">
-          ${g.items.map((x) => `<span class="rounded-full border border-zinc-200 bg-white px-3 py-1 text-sm transition hover:-translate-y-0.5 hover:border-indigo-400/60 dark:border-white/10 dark:bg-white/5">${x}</span>`).join('')}
-        </div>
-      </div>`).join('');
-
-    // Experiência (linha do tempo)
-    $('#experience-list').innerHTML = t('experience.items').map((e, i) => `
-      <li class="reveal relative">
-        <span class="absolute -left-[37px] top-1.5 h-2.5 w-2.5 rounded-full ring-4 ring-[#fafaf9] dark:ring-[#0a0a0b] ${i === 0 ? 'bg-gradient-to-br from-indigo-500 to-fuchsia-500' : 'bg-zinc-300 dark:bg-zinc-700'}"></span>
-        <p class="font-mono text-xs text-zinc-500">${e.period}</p>
-        <h3 class="mt-1 text-lg font-medium">${e.role} <span class="text-zinc-400">· ${e.company}</span></h3>
-        <p class="mt-2 max-w-2xl leading-relaxed text-zinc-600 dark:text-zinc-400">${e.desc}</p>
-        <div class="mt-3 flex flex-wrap gap-1.5">${(e.tags || []).map(tag).join('')}</div>
-      </li>`).join('');
-
-    // Projetos (lista com ano) — ou aviso "em construção" se a lista estiver vazia
+    // Projetos: formato Objetivo → Entrega — ou aviso "em construção" se a lista estiver vazia
     const projects = t('projects.items') || [];
-    $('#projects').classList.toggle('border-b', projects.length > 0);
-    $('#projects').classList.toggle('mt-10', projects.length > 0);
-    $('[data-i18n="projects.title"]').hidden = !projects.length; // sem projetos, sem título
-    $('#projects-more').hidden = !projects.length;                // ...e sem link "Ver mais no GitHub"
     if (!projects.length) {
       const cmd = t('projects.soonCmd');
       $('#projects').innerHTML = `
@@ -111,20 +101,28 @@
             <span><span class="typing" style="--n:${cmd.length}">${cmd}</span><span class="cursor text-indigo-500"></span></span>
           </p>
         </div>`;
-    } else $('#projects').innerHTML = projects.map((p) => `
-      <a href="${p.link || '#'}" ${p.link && p.link !== '#' ? 'target="_blank" rel="noopener noreferrer"' : ''}
-         class="reveal group -mx-4 flex flex-col gap-2 rounded-xl border-t border-zinc-200 px-4 py-6 transition-colors hover:bg-white dark:border-white/10 dark:hover:bg-white/[.03] sm:flex-row sm:items-start sm:gap-8">
-        <span class="font-mono text-sm text-zinc-400 sm:w-14 sm:pt-1">${p.year}</span>
-        <div class="flex-1">
-          <h3 class="text-xl font-medium tracking-tight transition-transform duration-300 group-hover:translate-x-1">${p.title}</h3>
-          <p class="mt-1.5 text-zinc-600 dark:text-zinc-400">${p.desc}</p>
-          <div class="mt-3 flex flex-wrap gap-1.5">${(p.tags || []).map(tag).join('')}</div>
+    } else $('#projects').innerHTML = `<div class="grid gap-4">${projects.map((p) => `
+      <a ${p.link ? `href="${p.link}" target="_blank" rel="noopener noreferrer"` : ''}
+         class="reveal group block rounded-2xl border border-zinc-200 bg-white p-6 transition hover:-translate-y-0.5 hover:border-indigo-400/60 dark:border-white/10 dark:bg-white/[.03]">
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <h3 class="text-xl font-medium tracking-tight">${p.title}</h3>
+            <p class="mt-1 text-sm text-zinc-500">${p.segment || ''}</p>
+          </div>
+          ${p.link ? `<svg class="h-5 w-5 shrink-0 text-zinc-400 transition group-hover:text-indigo-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10M7 17 17 7"/></svg>` : ''}
         </div>
-        <svg class="hidden h-5 w-5 shrink-0 text-zinc-400 transition duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-indigo-500 sm:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10M7 17 17 7"/></svg>
-      </a>`).join('');
+        <dl class="mt-5 grid gap-4 text-sm sm:grid-cols-2">
+          <div><dt class="font-mono text-xs uppercase tracking-widest text-zinc-400">Objetivo</dt><dd class="mt-1.5 leading-relaxed text-zinc-600 dark:text-zinc-400">${p.goal}</dd></div>
+          <div><dt class="font-mono text-xs uppercase tracking-widest text-zinc-400">Entrega</dt><dd class="mt-1.5 leading-relaxed text-zinc-600 dark:text-zinc-400">${p.delivery}</dd></div>
+        </dl>
+      </a>`).join('')}</div>`;
 
-    // Processo
-    $('#process').innerHTML = t('process.steps').map((s, i) => `
+    // O que você recebe
+    $('#deliverables').innerHTML = t('deliverables.items').map((x) => `
+      <li class="reveal flex gap-3 text-lg">${check}<span>${x}</span></li>`).join('');
+
+    // Como funciona
+    $('#process-list').innerHTML = t('process.steps').map((s, i) => `
       <li class="reveal">
         <div class="flex items-center gap-3">
           <span class="grid h-8 w-8 place-items-center rounded-full border border-zinc-300 font-mono text-xs dark:border-white/15">${i + 1}</span>
@@ -134,47 +132,18 @@
         <p class="mt-1.5 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">${s.desc}</p>
       </li>`).join('');
 
+    // Dúvidas (abre e fecha ao clicar)
+    $('#faq-list').innerHTML = t('faq.items').map((f) => `
+      <details class="reveal group border-t border-zinc-200 dark:border-white/10">
+        <summary class="flex items-center justify-between gap-4 py-5 text-lg font-medium transition hover:text-indigo-500">
+          ${f.q}
+          <svg class="faq-icon h-5 w-5 shrink-0 text-zinc-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        </summary>
+        <p class="-mt-1 max-w-2xl pb-6 leading-relaxed text-zinc-600 dark:text-zinc-400">${f.a}</p>
+      </details>`).join('');
+
     observe();
   }
-
-  /* ------------------------------ Idioma ------------------------------ */
-  function applyLang(next) {
-    lang = next;
-    root.lang = lang === 'pt' ? 'pt-BR' : 'en';
-    localStorage.setItem('lang', lang);
-
-    $$('[data-i18n]').forEach((el) => {
-      const v = t(el.dataset.i18n);
-      if (typeof v === 'string') el.innerHTML = v;
-    });
-
-    document.title = t('meta.title');
-    $('meta[name="description"]').setAttribute('content', t('meta.description'));
-    $('#status-text').textContent = P.available ? t('hero.statusOn') : t('hero.statusOff');
-
-    // Links de e-mail com assunto já preenchido, no idioma atual
-    if (P.email) {
-      const subject = t('contact.subject');
-      $$('[data-link="email"]').forEach((a) => {
-        a.href = 'mailto:' + P.email + (subject ? '?subject=' + encodeURIComponent(subject) : '');
-      });
-    }
-
-    const btn = $('#lang-btn');
-    btn.textContent = lang === 'pt' ? 'EN' : 'PT';
-    btn.setAttribute('aria-label', t('ui.langSwitch'));
-    btn.title = t('ui.langSwitch');
-    $('#menu-btn').setAttribute('aria-label', t('nav.menu'));
-    $$('[data-theme-btn]').forEach((b) => {
-      const label = t('ui.theme.' + b.dataset.themeBtn);
-      b.setAttribute('aria-label', label);
-      b.title = label;
-    });
-
-    renderLists();
-    updateClock();
-  }
-  $('#lang-btn').addEventListener('click', () => applyLang(lang === 'pt' ? 'en' : 'pt'));
 
   /* ------------------------------- Tema ------------------------------- */
   const mq = matchMedia('(prefers-color-scheme: dark)');
@@ -201,23 +170,27 @@
   /* ---------------------------- Hora local ---------------------------- */
   function updateClock() {
     try {
-      $('#local-time').textContent = new Intl.DateTimeFormat(lang === 'pt' ? 'pt-BR' : 'en-US', {
+      $('#local-time').textContent = new Intl.DateTimeFormat('pt-BR', {
         hour: '2-digit', minute: '2-digit', timeZone: P.timezone
       }).format(new Date());
     } catch (_) { /* fuso inválido: mantém --:-- */ }
   }
   setInterval(updateClock, 15000);
 
-  /* --------------------------- Copiar e-mail --------------------------- */
-  $('#copy-email').addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(P.email); } catch (_) { return; }
-    const label = $('#copy-label');
-    label.textContent = t('contact.copied');
-    setTimeout(() => (label.textContent = t('contact.copy')), 2000);
-  });
+  /* ------------------- WhatsApp flutuante (celular) ------------------- */
+  // Aparece depois do topo (onde já há o botão de orçamento) e some na seção de contato.
+  const waFloat = $('#wa-float');
+  const contact = $('#contact');
+  function updateFloat() {
+    const pastHero = window.scrollY > window.innerHeight * 0.6;
+    const atContact = contact.getBoundingClientRect().top < window.innerHeight * 0.85;
+    waFloat.classList.toggle('off', !pastHero || atContact);
+  }
+  window.addEventListener('scroll', updateFloat, { passive: true });
+  window.addEventListener('resize', updateFloat);
 
   /* -------------------- Links internos sem "#" na URL -------------------- */
-  // Rola até a seção sem deixar "#sobre", "#top" etc. na barra de endereço.
+  // Rola até a seção sem deixar "#services", "#top" etc. na barra de endereço.
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const cleanUrl = () => history.replaceState(null, '', location.pathname + location.search);
   document.addEventListener('click', (e) => {
@@ -243,7 +216,10 @@
   $$('a', menu).forEach((a) => a.addEventListener('click', () => setMenu(false)));
 
   /* ------------------------------ Início ------------------------------ */
+  applyText();
   applyProfile();
   applyTheme(theme);
-  applyLang(lang);
+  renderLists();
+  updateClock();
+  updateFloat();
 })();
