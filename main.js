@@ -1,225 +1,281 @@
 /* =====================================================================
-   Comportamento do site: tema, relógio, animações, listas e contato.
-   Você não precisa editar este arquivo — o conteúdo fica em content.js.
+   Seus dados de contato ficam aqui. Os textos ficam no index.html.
    ===================================================================== */
+const CONTATO = {
+  // Só números, com 55 + DDD. Vazio: os botões de orçamento abrem o e-mail.
+  whatsapp: '5521968211070',
+  email: 'vinius96@gmail.com',
+  assunto: 'Orçamento pelo site',
+  mensagem: 'Olá, Vínius! Vim pelo seu site e gostaria de um orçamento.'
+};
+
 (function () {
-  const S = window.SITE;
-  const P = S.profile;
   const root = document.documentElement;
-  const $ = (sel, el = document) => el.querySelector(sel);
-  const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
-  const t = (path) => path.split('.').reduce((o, k) => (o ? o[k] : undefined), S.text);
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const isStill = () => root.classList.contains('still');
 
-  /* ---------------------------- Animações ---------------------------- */
-  const io = 'IntersectionObserver' in window
-    ? new IntersectionObserver((entries) => {
-        entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
-      }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 })
-    : null;
-  const observe = (scope = document) =>
-    $$('.reveal:not(.in)', scope).forEach((el) => (io ? io.observe(el) : el.classList.add('in')));
+  /* ------------------------------ Contato ------------------------------ */
+  const quoteLink = (msg) => (CONTATO.whatsapp
+    ? `https://wa.me/${CONTATO.whatsapp}?text=${encodeURIComponent(msg)}`
+    : `mailto:${CONTATO.email}?subject=${encodeURIComponent(CONTATO.assunto)}&body=${encodeURIComponent(msg)}`);
+  $$('[data-link="quote"]').forEach((a) => (a.href = quoteLink(CONTATO.mensagem)));
+  $$('[data-link="email"]').forEach((a) => (a.href = `mailto:${CONTATO.email}?subject=${encodeURIComponent(CONTATO.assunto)}`));
+  $$('[data-link]').forEach((a) => { if (a.href.startsWith('http')) { a.target = '_blank'; a.rel = 'noopener noreferrer'; } });
+  $('#year').textContent = new Date().getFullYear();
 
-  /* ------------------------------ Textos ------------------------------ */
-  function applyText() {
-    $$('[data-i18n]').forEach((el) => {
-      const v = t(el.dataset.i18n);
-      if (typeof v === 'string') el.innerHTML = v;
-    });
-    $('#status-text').textContent = P.available ? t('hero.statusOn') : t('hero.statusOff');
-    $('#menu-btn').setAttribute('aria-label', t('nav.menu'));
-    $$('[data-theme-btn]').forEach((b) => {
-      const label = t('ui.theme.' + b.dataset.themeBtn);
-      b.setAttribute('aria-label', label);
-      b.title = label;
-    });
-    $('#wa-float').setAttribute('aria-label', t('contact.float'));
-  }
+  // Monta a mensagem conforme o que a pessoa marca
+  const needs = $$('#needs button');
+  const draft = $('#draft');
+  let draftTimer;
+  needs.forEach((b) => b.addEventListener('click', () => {
+    b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true');
+    const picked = needs.filter((x) => x.getAttribute('aria-pressed') === 'true').map((x) => x.dataset.need);
+    const list = picked.length > 1 ? picked.slice(0, -1).join(', ') + ' e ' + picked.at(-1) : picked[0];
+    const msg = list ? `Olá, Vínius! Vim pelo seu site e gostaria de um orçamento para ${list}.` : CONTATO.mensagem;
+    $('#send').href = quoteLink(msg);
+    draft.classList.add('swap');
+    clearTimeout(draftTimer);
+    draftTimer = setTimeout(() => { draft.textContent = msg; draft.classList.remove('swap'); }, 200);
+  }));
 
-  /* --------------------------- Perfil e links --------------------------- */
-  function applyProfile() {
-    $$('[data-profile]').forEach((el) => (el.textContent = P[el.dataset.profile] || ''));
+  /* ------------------------ Entrada do título ------------------------ */
+  const title = $('#title');
+  const words = title.textContent.trim().split(/\s+/);
+  title.setAttribute('aria-label', words.join(' '));
+  title.innerHTML = words.map((w, i) => `<span class="word" aria-hidden="true"><span style="--n:${i}">${w}</span></span>`).join(' ');
 
-    // O número do WhatsApp só é montado aqui, no navegador — não fica escrito no HTML.
-    const wa = (P.whatsapp || '').replace(/\D/g, '');
-    const whatsapp = wa ? `https://wa.me/${wa}?text=${encodeURIComponent(t('contact.message'))}` : '';
-    const email = P.email ? `mailto:${P.email}?subject=${encodeURIComponent(t('contact.subject'))}` : '';
-    const links = {
-      whatsapp,
-      email,
-      quote: whatsapp || email, // "Solicitar orçamento": WhatsApp se houver, senão e-mail
-      linkedin: P.linkedin
+  /* ------------------- Aparecer conforme a rolagem ------------------- */
+  const seen = new IntersectionObserver((list) => list.forEach((e) => {
+    if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); }
+  }), { rootMargin: '0px 0px -10% 0px', threshold: 0.06 });
+  $$('[data-reveal]').forEach((el) => seen.observe(el));
+  $$('.plan path[pathLength]').forEach((p, i) => p.style.setProperty('--n', i));
+
+  // Movimentos contínuos só rodam enquanto estão na tela
+  const visible = new WeakMap();
+  const live = new IntersectionObserver((list) => list.forEach((e) => {
+    visible.set(e.target, e.isIntersecting);
+    e.target.classList.toggle('rest', !e.isIntersecting);
+  }), { rootMargin: '80px' });
+  const ticker = $('#ticker');
+  const block = ticker.innerHTML;
+  ticker.innerHTML = block.repeat(4);
+  [$('.aura'), $('#stage'), $('.ticker'), $('.lp'), $('.flow'), $('.plan'), $('.typing'), $('.final'), $('#scenes')].forEach((el) => live.observe(el));
+  const ready = async (el) => { while (!visible.get(el) || document.hidden || isStill()) await wait(300); };
+
+  /* ----- Cena do topo: pedido do cliente, ajuste no design, site no ar ----- */
+  (async function scene() {
+    const stage = $('#stage');
+    const steps = ['s1', 's2', 's3', 's4', 's5', 's6', 's7'];
+    const pause = [1000, 1300, 1100, 1000, 1700, 1000, 6500];
+    if (isStill()) stage.classList.add(...steps);
+    await wait(2000);
+    for (;;) {
+      await ready(stage);
+      if (stage.classList.contains('s1')) { stage.classList.remove(...steps); await wait(1100); }
+      for (const [i, s] of steps.entries()) { stage.classList.add(s); await wait(pause[i]); }
+    }
+  })();
+
+  // Profundidade: as camadas do topo acompanham o cursor com atraso suave
+  if (matchMedia('(hover: hover)').matches) {
+    const hero = $('.hero');
+    const layers = $$('[data-depth]');
+    let tx = 0, ty = 0, x = 0, y = 0, running = false;
+    const tick = () => {
+      x += (tx - x) * 0.07; y += (ty - y) * 0.07;
+      layers.forEach((l) => { l.style.setProperty('--px', (x * l.dataset.depth).toFixed(2)); l.style.setProperty('--py', (y * l.dataset.depth).toFixed(2)); });
+      running = Math.abs(tx - x) + Math.abs(ty - y) > 0.002;
+      if (running) requestAnimationFrame(tick);
     };
-    $$('[data-link]').forEach((a) => {
-      const href = links[a.dataset.link];
-      if (!href) { a.hidden = true; return; }
-      a.href = href;
-      if (!href.startsWith('mailto:')) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+    const go = (nx, ny) => { tx = nx; ty = ny; if (!running) { running = true; requestAnimationFrame(tick); } };
+    hero.addEventListener('pointermove', (e) => !isStill() && go(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1));
+    hero.addEventListener('pointerleave', () => go(0, 0));
+
+    // Luz dos cards
+    $$('.card').forEach((c) => c.addEventListener('pointermove', (e) => {
+      const r = c.getBoundingClientRect();
+      c.style.setProperty('--mx', e.clientX - r.left + 'px');
+      c.style.setProperty('--my', e.clientY - r.top + 'px');
+    }));
+  }
+
+  /* ------------------- Comparador: rascunho x pronto ------------------- */
+  const compare = $('#compare'), split = $('#split');
+  let cur = 8, goal = 8, sliding = false;
+  const slide = () => {
+    cur += (goal - cur) * (isStill() ? 1 : 0.13);
+    if (Math.abs(goal - cur) < 0.05) cur = goal;
+    compare.style.setProperty('--split', cur + '%');
+    sliding = cur !== goal;
+    if (sliding) requestAnimationFrame(slide);
+  };
+  const slideTo = (v) => { goal = v; if (!sliding) { sliding = true; requestAnimationFrame(slide); } };
+  compare.style.setProperty('--split', '8%');
+  split.addEventListener('input', () => slideTo(+split.value));
+  const once = new IntersectionObserver((l) => l.forEach((e) => {
+    if (e.isIntersecting) { once.disconnect(); setTimeout(() => slideTo(+split.value), 700); }
+  }), { threshold: 0.5 });
+  once.observe(compare);
+
+  /* ----------------------- Assistente de exemplo ----------------------- */
+  const answer = $('#ask-answer');
+  const chips = $$('#ask-chips button');
+  let turn = 0;
+  chips.forEach((b) => b.addEventListener('click', async () => {
+    const me = ++turn;
+    chips.forEach((c) => c.setAttribute('aria-pressed', c === b));
+    if (isStill()) { answer.textContent = b.dataset.a; return; }
+    if (!answer.firstElementChild) answer.innerHTML = `<span>${answer.textContent}</span>`;
+    $$('span', answer).forEach((s) => s.classList.add('hid'));
+    await wait(350);
+    if (me !== turn) return;
+    answer.innerHTML = b.dataset.a.split(' ').map((w) => `<span class="hid">${w}</span>`).join(' ');
+    for (const s of $$('span', answer)) {
+      await wait(38);
+      if (me !== turn) return;
+      s.classList.remove('hid');
+    }
+  }));
+
+  /* ------------------ "em construção" sendo digitado ------------------ */
+  (async function type() {
+    const el = $('#typed'), text = el.textContent;
+    for (;;) {
+      await ready($('.typing'));
+      for (let i = 0; i <= text.length && !isStill(); i++) { el.textContent = text.slice(0, i); await wait(95); }
+      el.textContent = text;
+      await wait(4200);
+      for (let i = text.length; i >= 0 && !isStill(); i--) { el.textContent = text.slice(0, i); await wait(40); }
+      if (isStill()) el.textContent = text;
+    }
+  })();
+
+  /* ------------------------- O que você recebe ------------------------- */
+  const tabs = $$('#get-tabs button'), scenes = $$('.scene'), tabBox = $('#get-tabs');
+  let active = 0, auto = true;
+  const show = (i) => {
+    active = i;
+    tabs.forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-pressed', k === i); });
+    scenes.forEach((s, k) => s.classList.toggle('on', k === i));
+  };
+  const pick = (i) => { auto = false; tabBox.classList.remove('auto'); if (i !== active) show(i); };
+  tabs.forEach((b, i) => {
+    b.addEventListener('click', () => pick(i));
+    b.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && pick(i));
+  });
+  show(0);
+  (async function rotate() {
+    await ready($('#scenes'));
+    while (auto) {
+      tabBox.classList.add('auto');
+      await wait(4500);
+      await ready($('#scenes'));
+      if (auto) show((active + 1) % tabs.length);
+    }
+  })();
+
+  /* ------------------------------ Dúvidas ------------------------------ */
+  const qas = $$('.qa');
+  qas.forEach((q) => $('button', q).addEventListener('click', () => {
+    const open = !q.classList.contains('open');
+    qas.forEach((o) => {
+      const on = o === q && open;
+      o.classList.toggle('open', on);
+      $('button', o).setAttribute('aria-expanded', on);
     });
+  }));
 
-    // Sem WhatsApp, o e-mail vira o botão principal do contato
-    if (!whatsapp) $('#contact [data-link="email"]').className =
-      'inline-flex items-center gap-2 rounded-xl bg-zinc-900 px-6 py-3.5 text-sm font-medium text-white transition hover:-translate-y-0.5 hover:bg-zinc-800 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200';
+  /* ---------------------------- Menu mobile ---------------------------- */
+  const head = $('#head'), menu = $('#menu'), burger = $('#burger');
+  $$('a', menu).forEach((a, i) => a.style.setProperty('--n', i));
+  const setMenu = (open) => {
+    head.classList.toggle('open', open);
+    menu.classList.toggle('open', open);
+    menu.inert = !open;
+    burger.setAttribute('aria-expanded', open);
+    burger.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
+    root.style.overflow = open ? 'hidden' : '';
+  };
+  burger.addEventListener('click', () => setMenu(!menu.classList.contains('open')));
+  menu.addEventListener('click', (e) => e.target.closest('a') && setMenu(false));
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.classList.contains('open')) { setMenu(false); burger.focus(); } });
+  matchMedia('(min-width: 941px)').addEventListener('change', (e) => e.matches && setMenu(false));
 
-    const avatar = $('#avatar');
-    avatar.innerHTML = P.photo
-      ? `<img src="${P.photo}" alt="${P.name}" class="h-full w-full object-cover" />`
-      : P.initials;
-
-    $('#status-dot').className = P.available
-      ? 'pulse-dot relative h-2 w-2 rounded-full bg-emerald-500'
-      : 'relative h-2 w-2 rounded-full bg-amber-500';
-
-    $('#year').textContent = new Date().getFullYear();
+  /* --------------------------- Rolagem suave --------------------------- */
+  // Feita aqui porque alguns sistemas desligam a rolagem suave do navegador.
+  let ride = 0;
+  const stop = () => cancelAnimationFrame(ride);
+  ['wheel', 'touchstart', 'keydown'].forEach((ev) => addEventListener(ev, stop, { passive: true }));
+  function glide(to) {
+    stop();
+    const from = scrollY;
+    const dist = Math.min(Math.max(0, to), root.scrollHeight - innerHeight) - from;
+    if (isStill() || Math.abs(dist) < 2) return scrollTo(0, from + dist);
+    const time = Math.min(1100, 550 + Math.abs(dist) * 0.12);
+    const t0 = performance.now();
+    const step = (now) => {
+      const p = Math.min(1, Math.max(0, (now - t0) / time));
+      const e = p < 0.5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2;
+      scrollTo(0, from + dist * e);
+      if (p < 1) ride = requestAnimationFrame(step);
+    };
+    ride = requestAnimationFrame(step);
   }
-
-  /* --------------------------- Listas (render) --------------------------- */
-  const check = `<svg class="mt-0.5 h-5 w-5 shrink-0 text-indigo-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`;
-
-  function renderLists() {
-    // Faixa animada (duplicada para o loop ficar contínuo)
-    const items = S.marquee.map((x) => `<span class="flex items-center gap-10 pr-10">${x}<span class="text-indigo-400/60">✦</span></span>`).join('');
-    $('#marquee-track').innerHTML = items + items;
-
-    // Serviços
-    const services = t('services.items');
-    $('#services-list').innerHTML = services.map((s, i) => `
-      <li class="reveal ${i === services.length - 1 && services.length % 2 ? 'sm:col-span-2' : ''} bg-[#fafaf9] p-6 transition-colors hover:bg-white dark:bg-[#0a0a0b] dark:hover:bg-zinc-900/60">
-        <span class="font-mono text-xs text-zinc-400">0${i + 1}</span>
-        <h3 class="mt-3 text-lg font-medium">${s.title}</h3>
-        <p class="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">${s.desc}</p>
-      </li>`).join('');
-
-    // Projetos: formato Objetivo → Entrega — ou aviso "em construção" se a lista estiver vazia
-    const projects = t('projects.items') || [];
-    if (!projects.length) {
-      const cmd = t('projects.soonCmd');
-      $('#projects').innerHTML = `
-        <div class="reveal rounded-2xl border border-dashed border-zinc-300 p-6 dark:border-white/15 sm:p-8">
-          <p class="flex items-center gap-2 font-mono text-sm">
-            <span class="relative h-2 w-2 shrink-0 rounded-full bg-amber-500 pulse-dot"></span>
-            <span class="text-zinc-400">~/${t('projects.label').toLowerCase()} $</span>
-            <span><span class="typing" style="--n:${cmd.length}">${cmd}</span><span class="cursor text-indigo-500"></span></span>
-          </p>
-        </div>`;
-    } else $('#projects').innerHTML = `<div class="grid gap-4">${projects.map((p) => `
-      <a ${p.link ? `href="${p.link}" target="_blank" rel="noopener noreferrer"` : ''}
-         class="reveal group block rounded-2xl border border-zinc-200 bg-white p-6 transition hover:-translate-y-0.5 hover:border-indigo-400/60 dark:border-white/10 dark:bg-white/[.03]">
-        <div class="flex items-start justify-between gap-4">
-          <div>
-            <h3 class="text-xl font-medium tracking-tight">${p.title}</h3>
-            <p class="mt-1 text-sm text-zinc-500">${p.segment || ''}</p>
-          </div>
-          ${p.link ? `<svg class="h-5 w-5 shrink-0 text-zinc-400 transition group-hover:text-indigo-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10M7 17 17 7"/></svg>` : ''}
-        </div>
-        <dl class="mt-5 grid gap-4 text-sm sm:grid-cols-2">
-          <div><dt class="font-mono text-xs uppercase tracking-widest text-zinc-400">Objetivo</dt><dd class="mt-1.5 leading-relaxed text-zinc-600 dark:text-zinc-400">${p.goal}</dd></div>
-          <div><dt class="font-mono text-xs uppercase tracking-widest text-zinc-400">Entrega</dt><dd class="mt-1.5 leading-relaxed text-zinc-600 dark:text-zinc-400">${p.delivery}</dd></div>
-        </dl>
-      </a>`).join('')}</div>`;
-
-    // O que você recebe
-    $('#deliverables').innerHTML = t('deliverables.items').map((x) => `
-      <li class="reveal flex gap-3 text-lg">${check}<span>${x}</span></li>`).join('');
-
-    // Como funciona
-    $('#process-list').innerHTML = t('process.steps').map((s, i) => `
-      <li class="reveal">
-        <div class="flex items-center gap-3">
-          <span class="grid h-8 w-8 place-items-center rounded-full border border-zinc-300 font-mono text-xs dark:border-white/15">${i + 1}</span>
-          <span class="h-px flex-1 bg-gradient-to-r from-zinc-300 to-transparent dark:from-white/15"></span>
-        </div>
-        <h3 class="mt-4 font-medium">${s.title}</h3>
-        <p class="mt-1.5 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">${s.desc}</p>
-      </li>`).join('');
-
-    // Dúvidas (abre e fecha ao clicar)
-    $('#faq-list').innerHTML = t('faq.items').map((f) => `
-      <details class="reveal group border-t border-zinc-200 dark:border-white/10">
-        <summary class="flex items-center justify-between gap-4 py-5 text-lg font-medium transition hover:text-indigo-500">
-          ${f.q}
-          <svg class="faq-icon h-5 w-5 shrink-0 text-zinc-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-        </summary>
-        <p class="-mt-1 max-w-2xl pb-6 leading-relaxed text-zinc-600 dark:text-zinc-400">${f.a}</p>
-      </details>`).join('');
-
-    observe();
-  }
-
-  /* ------------------------------- Tema ------------------------------- */
-  const mq = matchMedia('(prefers-color-scheme: dark)');
-  let theme = localStorage.getItem('theme') || 'system';
-
-  function applyTheme(next) {
-    theme = next;
-    localStorage.setItem('theme', theme);
-    root.classList.toggle('dark', theme === 'dark' || (theme === 'system' && mq.matches));
-    $$('[data-theme-btn]').forEach((b) => {
-      const on = b.dataset.themeBtn === theme;
-      b.setAttribute('aria-pressed', on);
-      b.classList.toggle('bg-zinc-900', on);
-      b.classList.toggle('text-white', on);
-      b.classList.toggle('dark:bg-white', on);
-      b.classList.toggle('dark:text-zinc-900', on);
-      b.classList.toggle('hover:text-zinc-900', !on);
-      b.classList.toggle('dark:hover:text-white', !on);
-    });
-  }
-  $$('[data-theme-btn]').forEach((b) => b.addEventListener('click', () => applyTheme(b.dataset.themeBtn)));
-  mq.addEventListener('change', () => theme === 'system' && applyTheme('system'));
-
-  /* ---------------------------- Hora local ---------------------------- */
-  function updateClock() {
-    try {
-      $('#local-time').textContent = new Intl.DateTimeFormat('pt-BR', {
-        hour: '2-digit', minute: '2-digit', timeZone: P.timezone
-      }).format(new Date());
-    } catch (_) { /* fuso inválido: mantém --:-- */ }
-  }
-  setInterval(updateClock, 15000);
-
-  /* ------------------- WhatsApp flutuante (celular) ------------------- */
-  // Aparece depois do topo (onde já há o botão de orçamento) e some na seção de contato.
-  const waFloat = $('#wa-float');
-  const contact = $('#contact');
-  function updateFloat() {
-    const pastHero = window.scrollY > window.innerHeight * 0.6;
-    const atContact = contact.getBoundingClientRect().top < window.innerHeight * 0.85;
-    waFloat.classList.toggle('off', !pastHero || atContact);
-  }
-  window.addEventListener('scroll', updateFloat, { passive: true });
-  window.addEventListener('resize', updateFloat);
-
-  /* -------------------- Links internos sem "#" na URL -------------------- */
-  // Rola até a seção sem deixar "#services", "#top" etc. na barra de endereço.
-  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const cleanUrl = () => history.replaceState(null, '', location.pathname + location.search);
   document.addEventListener('click', (e) => {
     const a = e.target.closest('a[href^="#"]');
-    if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
-    const id = a.getAttribute('href').slice(1);
-    const target = id === 'top' || !id ? null : document.getElementById(id);
-    if (id && id !== 'top' && !target) return;
+    if (!a || a.classList.contains('skip') || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    const target = a.hash === '#top' ? document.body : $(a.hash);
+    if (!target) return;
     e.preventDefault();
-    const behavior = reduceMotion.matches ? 'auto' : 'smooth';
-    if (target) target.scrollIntoView({ behavior, block: 'start' });
-    else window.scrollTo({ top: 0, behavior });
+    const pad = parseFloat(getComputedStyle(target).paddingTop) || 0;
+    glide(a.hash === '#top' ? 0 : target.getBoundingClientRect().top + scrollY - 72 + Math.max(0, pad - 56));
+    target.tabIndex = -1;
+    target.focus({ preventScroll: true });
     cleanUrl();
   });
-  // Quem chegar por um link antigo com "#" ainda vai para a seção; depois o endereço é limpo.
   if (location.hash) setTimeout(cleanUrl, 0);
 
-  /* ---------------------------- Menu mobile ---------------------------- */
-  const menu = $('#mobile-menu');
-  const menuBtn = $('#menu-btn');
-  const setMenu = (open) => { menu.classList.toggle('hidden', !open); menuBtn.setAttribute('aria-expanded', open); };
-  menuBtn.addEventListener('click', () => setMenu(menu.classList.contains('hidden')));
-  $$('a', menu).forEach((a) => a.addEventListener('click', () => setMenu(false)));
+  /* ------------------- Efeitos ligados à rolagem ------------------- */
+  const steps = $$('#steps li');
+  const float = $('#wa-float');
+  const links = $$('.nav a').map((a) => [a, $(a.hash)]);
+  let queued = false;
+  function onScroll() {
+    queued = false;
+    const vh = innerHeight;
+    head.classList.toggle('solid', scrollY > 24);
 
-  /* ------------------------------ Início ------------------------------ */
-  applyText();
-  applyProfile();
-  applyTheme(theme);
-  renderLists();
-  updateClock();
-  updateFloat();
+    const box = $('#steps').getBoundingClientRect();
+    const p = Math.min(1, Math.max(0, (vh * 0.82 - box.top) / (box.height * 0.6 + vh * 0.2)));
+    steps.forEach((li, i) => {
+      const own = Math.min(1, Math.max(0, p * steps.length - i));
+      li.style.setProperty('--p', own.toFixed(3));
+      li.classList.toggle('lit', own > 0.02);
+    });
+
+    let here = null;
+    links.forEach(([a, s]) => { const r = s.getBoundingClientRect(); if (r.top < vh * 0.4 && r.bottom > vh * 0.3) here = a; });
+    if ($('#contact').getBoundingClientRect().top < vh * 0.4) here = null;
+    links.forEach(([a]) => a.classList.toggle('on', a === here));
+
+    float.classList.toggle('off', scrollY < vh * 0.7 || $('#contact').getBoundingClientRect().top < vh * 0.85);
+  }
+  const ask = () => { if (!queued) { queued = true; requestAnimationFrame(onScroll); } };
+  addEventListener('scroll', ask, { passive: true });
+  addEventListener('resize', ask);
+  onScroll();
+
+  /* ------------------------- Pausar animações ------------------------- */
+  const motion = $('#motion');
+  const label = () => (motion.textContent = isStill() ? 'Ativar animações' : 'Pausar animações');
+  motion.addEventListener('click', () => {
+    root.classList.toggle('still');
+    try { localStorage.setItem('motion', isStill() ? 'off' : 'on'); } catch (e) {}
+    label();
+  });
+  label();
 })();

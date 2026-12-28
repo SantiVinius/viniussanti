@@ -3,338 +3,401 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vínius Santi — Sites e automações sob medida</title>
+  <title>Vínius Santi | Sites e automações sob medida</title>
   <meta name="description" content="Sites e automações sob medida para o seu negócio. Você fala direto com quem faz, do primeiro contato à entrega." />
-
-  <!-- Endereço oficial (evita que o Google trate o .vercel.app como outro site) -->
   <link rel="canonical" href="https://www.viniussanti.com.br/" />
 
-  <!-- Pré-visualização ao compartilhar no LinkedIn / Instagram / WhatsApp -->
+  <!-- Prévia ao compartilhar no WhatsApp / LinkedIn / Instagram -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Vínius Santi" />
   <meta property="og:locale" content="pt_BR" />
   <meta property="og:url" content="https://www.viniussanti.com.br/" />
-  <meta property="og:title" content="Vínius Santi — Sites e automações sob medida" />
+  <meta property="og:title" content="Vínius Santi | Sites e automações sob medida" />
   <meta property="og:description" content="Sites e automações sob medida para o seu negócio. Você fala direto com quem faz, do primeiro contato à entrega." />
   <meta property="og:image" content="https://www.viniussanti.com.br/assets/og.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Vínius Santi — Sites e automações sob medida para o seu negócio" />
+  <meta property="og:image:alt" content="Vínius Santi. Sites e automações sob medida para o seu negócio" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="theme-color" content="#0a0a0b" media="(prefers-color-scheme: dark)" />
-  <meta name="theme-color" content="#fafaf9" media="(prefers-color-scheme: light)" />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%236366f1'/%3E%3Cstop offset='1' stop-color='%23d946ef'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='50%25' y='54%25' text-anchor='middle' dominant-baseline='middle' font-family='monospace' font-weight='700' font-size='26' fill='white'%3E%26lt;/%26gt;%3C/text%3E%3C/svg%3E" />
+  <meta name="theme-color" content="#080C0A" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
 
-  <!-- Aplica o tema ANTES de pintar a tela (evita "piscar") -->
+  <!-- Liga as animações antes de pintar a tela. Sem JavaScript, tudo aparece normalmente. -->
   <script>
-    (function () {
-      var d = document.documentElement;
-      d.classList.add('js');
-      var t = localStorage.getItem('theme') || 'system';
-      var dark = t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
-      d.classList.toggle('dark', dark);
-    })();
+    document.documentElement.classList.add('js');
+    try { if (localStorage.getItem('motion') === 'off') document.documentElement.classList.add('still'); } catch (e) {}
   </script>
 
-  <!-- Fontes -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Caveat:wght@500;600&display=swap" rel="stylesheet" />
-
-  <!-- Tailwind via CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-            mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
-            hand: ['Caveat', 'cursive']
-          }
-        }
-      }
-    };
-  </script>
-
-  <style>
-    :root { --accent-1: #6366f1; --accent-2: #a855f7; --accent-3: #d946ef; }
-    html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
-    [hidden] { display: none !important; } /* esconder sempre vence as classes de layout */
-    body { font-feature-settings: "ss01", "cv11"; }
-
-    /* Texto com gradiente (use <span class="grad">) */
-    .grad {
-      background: linear-gradient(100deg, var(--accent-1), var(--accent-2) 50%, var(--accent-3));
-      -webkit-background-clip: text; background-clip: text; color: transparent;
-    }
-
-    /* Brilho de fundo do topo */
-    .glow {
-      position: absolute; inset: -20% -10% auto; height: 120%; pointer-events: none; z-index: -1;
-      background:
-        radial-gradient(40% 50% at 20% 30%, rgb(99 102 241 / .18), transparent 70%),
-        radial-gradient(35% 45% at 80% 20%, rgb(217 70 239 / .14), transparent 70%);
-      filter: blur(20px);
-    }
-    .dark .glow {
-      background:
-        radial-gradient(40% 50% at 20% 30%, rgb(99 102 241 / .28), transparent 70%),
-        radial-gradient(35% 45% at 80% 20%, rgb(217 70 239 / .18), transparent 70%);
-    }
-    /* Grade sutil */
-    .grid-bg {
-      position: absolute; inset: 0; z-index: -1; pointer-events: none;
-      background-image:
-        linear-gradient(to right, rgb(120 120 140 / .08) 1px, transparent 1px),
-        linear-gradient(to bottom, rgb(120 120 140 / .08) 1px, transparent 1px);
-      background-size: 56px 56px;
-      mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 30%, transparent 80%);
-      -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 30%, transparent 80%);
-    }
-
-    /* Anel animado da foto */
-    .ring-grad { background: conic-gradient(from var(--a, 0deg), var(--accent-1), var(--accent-3), var(--accent-2), var(--accent-1)); animation: spin 8s linear infinite; }
-    @property --a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
-    @keyframes spin { to { --a: 360deg; } }
-
-    /* Status "disponível" pulsando */
-    .pulse-dot::after { content: ""; position: absolute; inset: 0; border-radius: 9999px; background: inherit; animation: ping 1.8s cubic-bezier(0, 0, .2, 1) infinite; }
-    @keyframes ping { 75%, 100% { transform: scale(2.4); opacity: 0; } }
-
-    /* Faixa animada (marquee) */
-    .marquee { mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent); -webkit-mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent); }
-    .marquee-track { display: flex; width: max-content; animation: marquee 40s linear infinite; }
-    .marquee:hover .marquee-track { animation-play-state: paused; }
-    @keyframes marquee { to { transform: translateX(-50%); } }
-
-    /* Aparecer ao rolar */
-    .js .reveal { opacity: 0; transform: translateY(18px); transition: opacity .8s cubic-bezier(.2, .7, .2, 1), transform .8s cubic-bezier(.2, .7, .2, 1); }
-    .js .reveal.in { opacity: 1; transform: none; }
-
-    /* "Em construção": texto sendo digitado + cursor piscando */
-    .typing { display: inline-block; overflow: hidden; white-space: nowrap; vertical-align: bottom; width: 0; animation: typing 5s steps(var(--n, 12)) infinite; }
-    @keyframes typing { 0%, 8% { width: 0; } 45%, 85% { width: calc(var(--n, 12) * 1ch); } 100% { width: 0; } }
-    .cursor { display: inline-block; width: .55em; height: 1.1em; vertical-align: text-bottom; background: currentColor; animation: blink 1s steps(1) infinite; }
-    @keyframes blink { 50% { opacity: 0; } }
-
-    /* Perguntas frequentes */
-    details > summary { list-style: none; cursor: pointer; }
-    details > summary::-webkit-details-marker { display: none; }
-    .faq-icon { transition: transform .25s ease; }
-    details[open] .faq-icon { transform: rotate(45deg); }
-
-    /* Botão flutuante do WhatsApp (só no celular) */
-    #wa-float { transition: opacity .3s ease, transform .3s ease; }
-    #wa-float.off { opacity: 0; transform: translateY(12px); pointer-events: none; }
-
-    /* Link com sublinhado animado */
-    .u-link { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .35s ease; }
-    .u-link:hover { background-size: 100% 1px; }
-
-    @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
-      .js .reveal { opacity: 1; transform: none; transition: none; }
-      .ring-grad, .pulse-dot::after { animation: none; }
-      /* .typing e .cursor ("em construção") continuam animando: são pequenos e discretos */
-      .marquee-track { animation-duration: 80s; } /* faixa continua, só que mais lenta */
-    }
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
 </head>
 
-<body id="top" class="bg-[#fafaf9] text-zinc-900 dark:bg-[#0a0a0b] dark:text-zinc-100 font-sans antialiased selection:bg-indigo-500/30 transition-colors duration-300">
+<body id="top">
+  <a class="skip" href="#main">Pular para o conteúdo</a>
+
+  <!-- Desenhos reaproveitados na página -->
+  <svg width="0" height="0" class="defs" aria-hidden="true">
+    <symbol id="i-arrow" viewBox="0 0 20 20"><path d="M4 10h12M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 20 20"><path d="m4.5 10.5 3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 20 20"><path d="M5.5 9h9v7h-9zM7.5 9V6.5a2.5 2.5 0 0 1 5 0V9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></symbol>
+    <symbol id="i-search" viewBox="0 0 20 20"><circle cx="9" cy="9" r="5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m13 13 4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+    <symbol id="i-wa" viewBox="0 0 24 24"><path fill="currentColor" d="M17.47 14.38c-.3-.15-1.75-.86-2.02-.96-.27-.1-.47-.15-.67.15-.2.3-.77.96-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.25-.46-2.38-1.47-.88-.79-1.47-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.6-.92-2.2-.24-.58-.49-.5-.67-.5h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.08.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.7.63.71.22 1.36.19 1.87.12.57-.09 1.75-.72 2-1.41.25-.69.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35M12.05 21.5h-.01a9.46 9.46 0 0 1-4.82-1.32l-.35-.21-3.58.94.96-3.49-.23-.36a9.43 9.43 0 0 1-1.45-5.03c0-5.22 4.25-9.47 9.48-9.47a9.4 9.4 0 0 1 6.7 2.78 9.4 9.4 0 0 1 2.77 6.7c0 5.23-4.25 9.47-9.47 9.47m8.06-17.53A11.32 11.32 0 0 0 12.05.63C5.77.63.66 5.74.66 12.02c0 2 .52 3.96 1.52 5.69L.57 23.6l6.04-1.58a11.4 11.4 0 0 0 5.44 1.39h.01c6.28 0 11.39-5.11 11.39-11.39 0-3.04-1.18-5.9-3.34-8.05"/></symbol>
+    <!-- Marca neutra -->
+    <symbol id="marca" viewBox="0 0 40 40"><path d="M4 4h15v15A15 15 0 0 1 4 4ZM21 21h15v15a15 15 0 0 1-15-15Z" fill="currentColor" stroke="none"/><path d="M36 4v15H21A15 15 0 0 1 36 4ZM19 21v15H4a15 15 0 0 1 15-15Z" fill="currentColor" stroke="none" opacity=".45"/></symbol>
+    <!-- Site institucional -->
+    <symbol id="predio" viewBox="0 0 400 340" preserveAspectRatio="xMidYMax slice"><g stroke="none">
+      <path fill="#CFE3D8" d="M0 0h400v340H0z"/><circle cx="318" cy="74" r="38" fill="#F6FBF8"/>
+      <path fill="#8DB8A0" d="M0 250h400v90H0z"/>
+      <path fill="#1D4A35" d="M70 96h150v244H70z"/><path fill="#123324" d="M220 96l54 34v210h-54z"/>
+      <path fill="#2F6F50" d="M150 176h178v164H150z"/><path fill="#1A4531" d="M328 176l44 26v138h-44z"/>
+      <path fill="#F3E9B8" d="M90 118h28v34H90zM172 118h28v34h-28zM90 172h28v34H90zM172 198h34v40h-34zM272 198h34v40h-34zM222 258h34v40h-34z"/>
+      <path fill="#A9D0BC" d="M131 118h28v34h-28zM90 226h28v34H90zM90 280h28v34H90zM222 198h34v40h-34zM172 258h34v40h-34zM272 258h34v40h-34z"/>
+      <path fill="#0F2A1D" d="M0 322h400v18H0z"/><circle cx="38" cy="288" r="28" fill="#3E8562"/><path fill="#0F2A1D" d="M36 288h4v40h-4z"/></g></symbol>
+    <!-- Agendamento online -->
+    <symbol id="agenda" viewBox="0 0 360 260"><g stroke="none"><ellipse cx="180" cy="244" rx="150" ry="11" fill="#C9CEEC"/>
+      <rect x="50" y="26" width="256" height="208" rx="20" fill="#fff"/><path fill="#4C5BFF" d="M70 26h216a20 20 0 0 1 20 20v30H50V46a20 20 0 0 1 20-20z"/>
+      <rect x="98" y="12" width="12" height="30" rx="6" fill="#1B1F4B"/><rect x="246" y="12" width="12" height="30" rx="6" fill="#1B1F4B"/><rect x="138" y="47" width="80" height="9" rx="4.5" fill="#fff" opacity=".85"/>
+      <rect x="146" y="92" width="28" height="24" rx="7" fill="#C6CCF3"/><rect x="183" y="92" width="28" height="24" rx="7" fill="#C6CCF3"/><rect x="220" y="92" width="28" height="24" rx="7" fill="#C6CCF3"/><rect x="257" y="92" width="28" height="24" rx="7" fill="#E3E6F7"/><rect x="72" y="124" width="28" height="24" rx="7" fill="#C6CCF3"/><rect x="109" y="124" width="28" height="24" rx="7" fill="#C6CCF3"/><rect x="146" y="124" width="28" height="24" rx="7" fill="#C6CCF3"/><rect x="183" y="124" width="28" height="24" rx="7" fill="#C6CCF3"/><rect x="220" y="124" width="28" height="24" rx="7" fill="#E3E6F7"/><rect x="257" y="124" width="28" height="24" rx="7" fill="#C6CCF3"/><rect x="72" y="156" width="28" height="24" rx="7" fill="#C6CCF3"/><rect x="109" y="156" width="28" height="24" rx="7" fill="#C6CCF3"/><rect x="146" y="156" width="28" height="24" rx="7" fill="#C6CCF3"/><rect x="183" y="156" width="28" height="24" rx="7" fill="#FFB84C"/><rect x="220" y="156" width="28" height="24" rx="7" fill="#C6CCF3"/><rect x="257" y="156" width="28" height="24" rx="7" fill="#C6CCF3"/><rect x="72" y="188" width="28" height="24" rx="7" fill="#C6CCF3"/><rect x="109" y="188" width="28" height="24" rx="7" fill="#C6CCF3"/><rect x="146" y="188" width="28" height="24" rx="7" fill="#E3E6F7"/><rect x="183" y="188" width="28" height="24" rx="7" fill="#C6CCF3"/><rect x="220" y="188" width="28" height="24" rx="7" fill="#C6CCF3"/><rect x="257" y="188" width="28" height="24" rx="7" fill="#C6CCF3"/>
+      <circle cx="294" cy="196" r="40" fill="#1B1F4B"/><circle cx="294" cy="196" r="31" fill="#FFF3D6"/></g><path d="M294 177v20l13 9" stroke="#1B1F4B" stroke-width="5"/><path d="m190 168 5 5 9-10" stroke="#1B1F4B" stroke-width="3.5"/></symbol>
+    <!-- Landing page -->
+    <symbol id="foto" viewBox="0 0 220 200"><g stroke="none"><rect x="6" y="34" width="208" height="132" rx="20" fill="#2B0E07"/><path fill="#FFD9A0" d="M22 48h146v104H22z"/><circle cx="122" cy="84" r="17" fill="#FFF6E6"/><path fill="#C2452A" d="M22 128l36-42 34 38 20-20 56 44v4H22z"/><path fill="#7A2413" d="M22 152v-14l50-20 96 26v8z"/><circle cx="191" cy="100" r="13" fill="#FFE9E2"/><circle cx="191" cy="100" r="8.5" fill="#FF7D5C"/></g><path d="M70.6 48v104M119.3 48v104M22 82.6h146M22 117.3h146" stroke="#fff" stroke-opacity=".55" stroke-width="1"/></symbol>
+  </svg>
 
   <!-- ============================== MENU ============================== -->
-  <header class="fixed inset-x-0 top-0 z-50 px-3">
-    <nav class="mx-auto mt-3 flex max-w-5xl items-center justify-between gap-3 rounded-2xl border border-zinc-200/70 bg-white/70 px-4 py-2.5 backdrop-blur-xl dark:border-white/10 dark:bg-zinc-950/60">
-      <a href="#top" class="flex items-center gap-2 font-semibold tracking-tight">
-        <span class="grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-indigo-500 to-fuchsia-500 font-mono text-xs font-bold text-white" data-profile="initials">VS</span>
-        <span class="hidden sm:inline" data-profile="name">Vínius Santi</span>
-      </a>
-
-      <ul class="hidden items-center gap-1 text-sm text-zinc-600 dark:text-zinc-400 lg:flex">
-        <li><a href="#services" class="rounded-lg px-3 py-1.5 transition hover:bg-zinc-100 hover:text-zinc-900 dark:hover:bg-white/5 dark:hover:text-white" data-i18n="nav.services"></a></li>
-        <li><a href="#work" class="rounded-lg px-3 py-1.5 transition hover:bg-zinc-100 hover:text-zinc-900 dark:hover:bg-white/5 dark:hover:text-white" data-i18n="nav.work"></a></li>
-        <li><a href="#process" class="rounded-lg px-3 py-1.5 transition hover:bg-zinc-100 hover:text-zinc-900 dark:hover:bg-white/5 dark:hover:text-white" data-i18n="nav.process"></a></li>
-        <li><a href="#about" class="rounded-lg px-3 py-1.5 transition hover:bg-zinc-100 hover:text-zinc-900 dark:hover:bg-white/5 dark:hover:text-white" data-i18n="nav.about"></a></li>
-        <li><a href="#faq" class="rounded-lg px-3 py-1.5 transition hover:bg-zinc-100 hover:text-zinc-900 dark:hover:bg-white/5 dark:hover:text-white" data-i18n="nav.faq"></a></li>
-      </ul>
-
-      <div class="flex items-center gap-2">
-        <!-- Tema: sistema / claro / escuro -->
-        <div class="flex rounded-lg border border-zinc-200 p-0.5 dark:border-white/10" role="group">
-          <button type="button" data-theme-btn="system" class="theme-btn grid h-7 w-7 place-items-center rounded-md text-zinc-500 transition">
-            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
-          </button>
-          <button type="button" data-theme-btn="light" class="theme-btn grid h-7 w-7 place-items-center rounded-md text-zinc-500 transition">
-            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-          </button>
-          <button type="button" data-theme-btn="dark" class="theme-btn grid h-7 w-7 place-items-center rounded-md text-zinc-500 transition">
-            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-          </button>
-        </div>
-
-        <!-- Orçamento (desktop) -->
-        <a data-link="quote" class="hidden h-8 items-center rounded-lg bg-zinc-900 px-3 text-xs font-medium text-white transition hover:bg-zinc-800 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200 sm:inline-flex" data-i18n="nav.cta"></a>
-
-        <!-- Menu mobile -->
-        <button id="menu-btn" type="button" aria-expanded="false" class="grid h-8 w-8 place-items-center rounded-lg border border-zinc-200 transition hover:bg-zinc-100 dark:border-white/10 dark:hover:bg-white/5 lg:hidden">
-          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-        </button>
-      </div>
-    </nav>
-
-    <!-- Painel do menu mobile -->
-    <div id="mobile-menu" class="mt-2 hidden rounded-2xl border border-zinc-200/70 bg-white/90 p-2 backdrop-blur-xl dark:border-white/10 dark:bg-zinc-950/90 lg:hidden">
-      <a href="#services" class="block rounded-lg px-4 py-3 hover:bg-zinc-100 dark:hover:bg-white/5" data-i18n="nav.services"></a>
-      <a href="#work" class="block rounded-lg px-4 py-3 hover:bg-zinc-100 dark:hover:bg-white/5" data-i18n="nav.work"></a>
-      <a href="#process" class="block rounded-lg px-4 py-3 hover:bg-zinc-100 dark:hover:bg-white/5" data-i18n="nav.process"></a>
-      <a href="#about" class="block rounded-lg px-4 py-3 hover:bg-zinc-100 dark:hover:bg-white/5" data-i18n="nav.about"></a>
-      <a href="#faq" class="block rounded-lg px-4 py-3 hover:bg-zinc-100 dark:hover:bg-white/5" data-i18n="nav.faq"></a>
-      <a data-link="quote" class="mt-1 block rounded-lg bg-zinc-900 px-4 py-3 text-center font-medium text-white dark:bg-white dark:text-zinc-900" data-i18n="hero.ctaPrimary"></a>
+  <header class="head" id="head">
+    <div class="wrap head-row">
+      <a href="#top" class="logo">Vínius Santi</a>
+      <nav class="nav" aria-label="Principal">
+        <a href="#services">Serviços</a>
+        <a href="#work">Projetos</a>
+        <a href="#process">Como funciona</a>
+        <a href="#about">Quem faz</a>
+        <a href="#faq">Dúvidas</a>
+      </nav>
+      <a class="btn btn-sm btn-ghost head-cta" href="#contact" data-link="quote">Orçamento</a>
+      <button class="burger" id="burger" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu"><i></i><i></i></button>
     </div>
   </header>
+  <div class="menu" id="menu" inert>
+    <nav aria-label="Menu do celular">
+      <a href="#services">Serviços</a>
+      <a href="#work">Projetos</a>
+      <a href="#process">Como funciona</a>
+      <a href="#about">Quem faz</a>
+      <a href="#faq">Dúvidas</a>
+      <a class="btn btn-main" href="#contact" data-link="quote">Solicitar orçamento</a>
+    </nav>
+  </div>
 
-  <main>
+  <main id="main" tabindex="-1">
     <!-- ============================== TOPO ============================== -->
-    <section class="relative isolate overflow-hidden">
-      <div class="glow"></div>
-      <div class="grid-bg"></div>
-
-      <div class="mx-auto flex min-h-[100svh] max-w-5xl flex-col justify-center px-6 pb-16 pt-32">
-        <!-- Status + hora local -->
-        <div class="reveal mb-8 flex flex-wrap items-center gap-3 text-xs">
-          <span class="inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-white/60 px-3 py-1.5 font-medium dark:border-white/10 dark:bg-white/5">
-            <span id="status-dot" class="pulse-dot relative h-2 w-2 rounded-full bg-emerald-500"></span>
-            <span id="status-text"></span>
-          </span>
-          <span class="font-mono text-zinc-500"><span id="local-time">--:--</span> <span data-i18n="ui.localTime"></span></span>
+    <section class="hero">
+      <div class="aura" aria-hidden="true"><i></i><i></i></div>
+      <div class="wrap">
+        <h1 id="title">Sites e automações sob medida para o seu negócio.</h1>
+        <div class="hero-row">
+          <p class="enter" style="--d:620ms">Do site que coloca sua empresa no Google às automações que economizam horas do seu dia. E você fala direto com quem faz.</p>
+          <div class="actions enter" style="--d:720ms">
+            <a class="btn btn-main" href="#contact" data-link="quote">Solicitar orçamento <svg><use href="#i-arrow"/></svg></a>
+            <a class="btn btn-ghost" href="#services">Ver serviços</a>
+          </div>
         </div>
 
-        <h1 class="reveal max-w-4xl text-balance text-5xl font-semibold leading-[1.05] tracking-tight sm:text-6xl md:text-7xl" data-i18n="hero.title"></h1>
-        <p class="reveal mt-6 max-w-2xl text-lg leading-relaxed text-zinc-600 dark:text-zinc-400" data-i18n="hero.tagline"></p>
-
-        <div class="reveal mt-10 flex flex-wrap items-center gap-3">
-          <a data-link="quote" class="group inline-flex items-center gap-2 rounded-xl bg-zinc-900 px-5 py-3 text-sm font-medium text-white shadow-lg shadow-indigo-500/10 transition hover:-translate-y-0.5 hover:bg-zinc-800 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200">
-            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
-            <span data-i18n="hero.ctaPrimary"></span>
-          </a>
-          <a href="#services" class="group inline-flex items-center gap-2 rounded-xl border border-zinc-300 px-5 py-3 text-sm font-medium transition hover:-translate-y-0.5 hover:border-zinc-400 dark:border-white/15 dark:hover:border-white/30">
-            <span data-i18n="hero.ctaSecondary"></span>
-            <svg class="h-4 w-4 transition group-hover:translate-y-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
-          </a>
+        <!-- Cena: um pedido do cliente é ajustado no design e publicado -->
+        <div class="stage enter-stage" id="stage" role="img" aria-label="Exemplo ilustrativo: uma tela de design com um site institucional e um sistema de agendamento. O cliente pede para destacar o botão, o ajuste é feito na hora e o site é publicado.">
+          <div class="dash" data-depth="-6">
+            <div class="ed-top">
+              <span class="tools">
+                <i class="on"><svg viewBox="0 0 20 20"><path d="m5 3.5 10.5 6-4.6 1.4L8.5 15.5z"/></svg></i>
+                <i><svg viewBox="0 0 20 20"><path d="M6 3v14M14 3v14M3 6h14M3 14h14"/></svg></i>
+                <i><svg viewBox="0 0 20 20"><path d="M4 4h12v12H4z"/></svg></i>
+                <i><svg viewBox="0 0 20 20"><path d="M4.5 6V4.5h11V6M10 4.5v11M8 15.5h4"/></svg></i>
+                <i><svg viewBox="0 0 20 20"><path d="M3.5 4.5h13v9H9l-3.5 3v-3h-2z"/></svg></i>
+              </span>
+              <strong>Sua marca</strong>
+              <span class="pub"><b>Publicar</b><b><svg><use href="#i-check"/></svg>Publicado</b></span>
+            </div>
+            <div class="ed-main">
+              <div class="side">
+                <small>Camadas</small>
+                <ul>
+                  <li class="fr"><svg viewBox="0 0 20 20"><path d="M6 3v14M14 3v14M3 6h14M3 14h14"/></svg>Site institucional</li>
+                  <li class="in1"><svg viewBox="0 0 20 20"><path d="M4 5h12M4 10h12M4 15h7"/></svg>Menu</li>
+                  <li class="in1"><svg viewBox="0 0 20 20"><path d="M4.5 6V4.5h11V6M10 4.5v11M8 15.5h4"/></svg>Título</li>
+                  <li class="in1 hot"><svg viewBox="0 0 20 20"><path d="M3 7h14v6H3z"/></svg>Botão principal</li>
+                  <li class="in1"><svg viewBox="0 0 20 20"><path d="M3.5 4.5h13v11h-13zM4 14l4-4 3 3 2-2 3 3"/></svg>Imagem</li>
+                  <li class="fr"><svg viewBox="0 0 20 20"><path d="M6 3v14M14 3v14M3 6h14M3 14h14"/></svg>Agendamento</li>
+                  <li class="in1"><svg viewBox="0 0 20 20"><path d="M3.5 4.5h13v11h-13zM4 14l4-4 3 3 2-2 3 3"/></svg>Banner</li>
+                  <li class="in1"><svg viewBox="0 0 20 20"><path d="M3.5 5.5h13v11h-13zM3.5 9h13M7 3.5v3M13 3.5v3"/></svg>Calendário</li>
+                  <li class="in1"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="6.5"/><path d="M10 6v4l2.5 2"/></svg>Horários</li>
+                </ul>
+              </div>
+              <div class="canvas">
+                <div class="board">
+                  <div class="frame f-inst"><small>Site institucional</small>
+                    <div class="fi">
+                      <div class="f-nav"><svg><use href="#marca"/></svg><b>Sua marca</b><span>Empresa</span><span>Projetos</span><span>Contato</span></div>
+                      <strong>Espaços feitos para durar.</strong>
+                      <p>Arquitetura e construção, do primeiro traço à entrega das chaves.</p>
+                      <span class="f-btn" id="f-btn">Conheça a empresa<i></i><i></i><i></i><i></i></span>
+                      <svg class="f-art"><use href="#predio"/></svg>
+                    </div>
+                  </div>
+                  <div class="frame f-shop"><small>Agendamento online</small>
+                    <div class="fi">
+                      <div class="f-nav"><svg><use href="#marca"/></svg><b>Sua marca</b><span>Serviços</span><span>Horários</span></div>
+                      <div class="f-ban"><strong>Marque seu horário online.</strong><span>Agendar</span><svg><use href="#agenda"/></svg></div>
+                      <b class="f-pick">Escolha um horário</b>
+                      <div class="f-slots"><span>09:00</span><span class="on">10:30</span><span>11:00</span><span>14:00</span><span>15:30</span><span>17:00</span></div>
+                    </div>
+                  </div>
+                  <div class="frame f-kit"><small>Componentes</small>
+                    <div class="fi"><b>Aa</b><span class="k1">Botão</span><span class="k2">Botão</span><i style="background:#12251C"></i><i style="background:#22C55E"></i><i style="background:#CFE3D8"></i></div>
+                  </div>
+                </div>
+                <div class="note" id="note"><p><b>Você</b>Pode destacar mais o botão?</p><p><b>Vínius</b>Feito. O que achou?</p></div>
+                <span class="cur c-you"><svg viewBox="0 0 20 20"><path d="m3 2 14 8-6.5 1.800L7 18z"/></svg><b>Você</b></span>
+                <span class="cur c-me"><svg viewBox="0 0 20 20"><path d="m3 2 14 8-6.5 1.800L7 18z"/></svg><b>Vínius</b></span>
+              </div>
+            </div>
+          </div>
+          <div class="panel" data-depth="12">
+            <div class="panel-top">Botão principal</div>
+            <dl>
+              <div><dt>Largura</dt><dd class="flip"><span>148</span><span>180</span></dd></div>
+              <div><dt>Altura</dt><dd class="flip"><span>42</span><span>51</span></dd></div>
+              <div><dt>Cor</dt><dd class="flip"><span><i style="background:#12251C"></i>12251C</span><span><i style="background:#22C55E"></i>22C55E</span></dd></div>
+              <div><dt>Texto</dt><dd>Geist 16</dd></div>
+            </dl>
+            <div class="panel-foot"><svg><use href="#i-check"/></svg>Site no ar</div>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- ============================== FAIXA ============================== -->
-    <div class="marquee overflow-hidden border-y border-zinc-200 py-5 dark:border-white/10" aria-hidden="true">
-      <div id="marquee-track" class="marquee-track font-mono text-sm uppercase tracking-widest text-zinc-400 dark:text-zinc-500"></div>
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker-track" id="ticker">
+        <div><span>Sites profissionais</span><span>Landing pages</span><span>Automações</span><span>Assistentes com IA</span><span>Sistemas sob medida</span></div>
+      </div>
     </div>
 
     <!-- ============================== SERVIÇOS ============================== -->
-    <section id="services" class="mx-auto max-w-5xl scroll-mt-24 px-6 py-28">
-      <div class="grid gap-10 md:grid-cols-[200px_1fr]">
-        <h2 class="reveal font-mono text-sm font-normal text-zinc-500"><span class="grad">01</span> / <span data-i18n="services.label"></span></h2>
-        <div>
-          <ol id="services-list" class="grid gap-px overflow-hidden rounded-2xl border border-zinc-200 bg-zinc-200 dark:border-white/10 dark:bg-white/10 sm:grid-cols-2"></ol>
-          <p class="reveal mt-6 text-zinc-600 dark:text-zinc-400" data-i18n="services.more"></p>
-        </div>
+    <section class="sec wrap" id="services">
+      <div class="sec-head">
+        <h2 data-reveal>Serviços</h2>
+      </div>
+
+      <div class="bento">
+        <article class="card c-site" data-reveal>
+          <div class="card-text">
+            <h3>Sites profissionais</h3>
+            <p>Uma presença online com a cara da sua empresa, pronta para ser encontrada no Google.</p>
+          </div>
+          <div class="compare" id="compare">
+            <div class="mock wire" aria-hidden="true">
+              <div class="m-nav"><b></b><span></span><span></span><span></span></div>
+              <div class="m-hero"><svg class="m-art" viewBox="0 0 320 180" preserveAspectRatio="none"><path d="M1 1h318v178H1zM1 1l318 178M319 1 1 179"/></svg><div><em></em><em></em><em class="s"></em><u></u></div></div>
+              <div class="m-row"><span></span><span></span><span></span></div>
+            </div>
+            <div class="mock real" aria-hidden="true">
+              <div class="m-nav"><b>Sua marca</b><span>Serviços</span><span>Horários</span><span>Contato</span></div>
+              <div class="m-hero"><svg class="m-art"><use href="#agenda"/></svg><div><strong>Marque seu horário online.</strong><u>Agendar</u></div></div>
+              <div class="m-row"><span>09:00</span><span>10:30</span><span>14:00</span></div>
+            </div>
+            <span class="handle" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="m8 5-4 5 4 5M12 5l4 5-4 5"/></svg></span>
+            <input type="range" min="4" max="96" value="56" id="split" aria-label="Comparar o rascunho com o site pronto" />
+          </div>
+        </article>
+
+        <article class="card c-land" data-reveal style="--i:1">
+          <div class="card-text">
+            <h3>Landing pages que convertem</h3>
+            <p>Não basta ser bonita. Cada parte da página é pensada para transformar visitante em cliente.</p>
+          </div>
+          <div class="lp" aria-hidden="true">
+            <div class="lp-page">
+              <strong>Fotografe melhor em 4 semanas.</strong>
+              <p>Curso online para fazer fotos bonitas com o celular que você já tem.</p>
+              <svg class="lp-art"><use href="#foto"/></svg>
+              <ul><li>Luz e enquadramento</li><li>Retratos e produtos</li><li>Edição no celular</li></ul>
+            </div>
+            <span class="lp-cta">Quero me inscrever</span>
+            <span class="lp-new"><svg><use href="#i-check"/></svg>Novo cliente interessado</span>
+            <svg class="lp-cursor" viewBox="0 0 24 24"><path d="M5 3l14 8-6 1.6L10 19z"/></svg>
+          </div>
+        </article>
+
+        <article class="card c-auto" data-reveal>
+          <div class="card-text">
+            <h3>Automação de processos</h3>
+            <p>O que hoje é manual e repetitivo passa a acontecer sozinho. Você ganha tempo e o trabalho rende mais.</p>
+          </div>
+          <div class="flow" aria-hidden="true">
+            <div class="way"><b>Feito à mão</b>
+              <svg viewBox="0 0 480 96"><path class="tr" d="M12 48C40 48 40 14 74 14s34 68 72 68 34-60 72-60 34 56 72 56 34-64 72-64 34 34 60 34h46"/><path class="go" pathLength="1" d="M12 48C40 48 40 14 74 14s34 68 72 68 34-60 72-60 34 56 72 56 34-64 72-64 34 34 60 34h46"/><g><circle cx="12" cy="48" r="6"/><circle cx="74" cy="14" r="6"/><circle cx="146" cy="82" r="6"/><circle cx="218" cy="22" r="6"/><circle cx="290" cy="78" r="6"/><circle cx="362" cy="14" r="6"/><circle cx="468" cy="48" r="6"/></g></svg>
+            </div>
+            <div class="way fast"><b>Automatizado</b>
+              <svg viewBox="0 0 480 48"><path class="tr" d="M12 24h456"/><path class="go" pathLength="1" d="M12 24h456"/><circle cx="12" cy="24" r="6"/><circle class="end" cx="462" cy="24" r="15"/><path class="ok" d="m455 24 5 5 9-10"/></svg>
+            </div>
+          </div>
+        </article>
+
+        <article class="card c-ai" data-reveal style="--i:1">
+          <div class="card-text">
+            <h3>Assistentes com IA</h3>
+            <p>Atendem, respondem e agendam por você, enquanto você cuida do que importa.</p>
+          </div>
+          <div class="ask">
+            <p class="ask-hint">Enquanto você</p>
+            <div class="chips" id="ask-chips">
+              <button type="button" aria-pressed="true" data-a="Tirei as dúvidas de um cliente e agendei a conversa de vocês para quinta, às 10h.">está em reunião</button>
+              <button type="button" aria-pressed="false" data-a="Recebi um novo contato, entendi o que ele precisa e deixei o resumo pronto para você.">atende alguém</button>
+              <button type="button" aria-pressed="false" data-a="Confirmei os horários de amanhã e remarquei quem pediu para trocar.">está de folga</button>
+            </div>
+            <div class="ask-answer"><small>Seu assistente</small><p id="ask-answer" aria-live="polite">Tirei as dúvidas de um cliente e agendei a conversa de vocês para quinta, às 10h.</p></div>
+          </div>
+        </article>
       </div>
     </section>
 
     <!-- ============================== PROJETOS ============================== -->
-    <section id="work" class="mx-auto max-w-5xl scroll-mt-24 px-6 py-28">
-      <div class="grid gap-10 md:grid-cols-[200px_1fr]">
-        <h2 class="reveal font-mono text-sm font-normal text-zinc-500"><span class="grad">02</span> / <span data-i18n="projects.label"></span></h2>
-        <div id="projects"></div>
+    <!-- Quando houver projetos, troque a div.build por um ou mais blocos assim:
+    <a class="card project" href="https://..." target="_blank" rel="noopener" data-reveal>
+      <h3>Nome do projeto</h3><p class="seg-name">Segmento</p>
+      <dl><div><dt>Objetivo</dt><dd>...</dd></div><div><dt>Entrega</dt><dd>...</dd></div></dl>
+    </a> -->
+    <section class="sec wrap" id="work">
+      <div class="build" data-reveal>
+        <div class="build-text">
+          <h2>Projetos</h2>
+          <p class="typing" role="img" aria-label="em construção"><span id="typed">em construção</span><i></i></p>
+        </div>
+        <svg class="plan" viewBox="0 0 640 380" aria-hidden="true">
+          <g class="plan-a"><path pathLength="1" d="M210 30h400v320H210z"/><path pathLength="1" d="M210 66h400"/><path pathLength="1" d="M232 48h60M480 48h30M524 48h30M568 48h22"/><path pathLength="1" d="M240 110h150M240 134h110"/><path pathLength="1" d="M240 164h74v24h-74z"/><path pathLength="1" d="M430 96h150v110H430zM430 96l150 110M580 96 430 206"/><path pathLength="1" d="M240 236h100v84H240zM360 236h100v84H360zM480 236h100v84H480z"/></g>
+          <g class="plan-b"><path class="mask" d="M100 120h140v250H100z"/><path pathLength="1" d="M112 120h116a12 12 0 0 1 12 12v226a12 12 0 0 1-12 12H112a12 12 0 0 1-12-12V132a12 12 0 0 1 12-12z"/><path pathLength="1" d="M118 150h70M118 166h46"/><path pathLength="1" d="M118 186h104v62H118z"/><path pathLength="1" d="M118 268h104M118 284h80"/><path class="hot" pathLength="1" d="M118 316h104v30H118z"/></g>
+          <g class="plan-dim"><path pathLength="1" d="M210 14h400M210 9v10M610 9v10"/><path pathLength="1" d="M84 120v250M79 120h10M79 370h10"/></g>
+        </svg>
       </div>
     </section>
 
     <!-- ============================== O QUE VOCÊ RECEBE ============================== -->
-    <section class="mx-auto max-w-5xl px-6 py-28">
-      <div class="grid gap-10 md:grid-cols-[200px_1fr]">
-        <h2 class="reveal font-mono text-sm font-normal text-zinc-500"><span class="grad">03</span> / <span data-i18n="deliverables.label"></span></h2>
-        <ul id="deliverables" class="grid gap-x-8 gap-y-5 sm:grid-cols-2"></ul>
+    <section class="sec wrap get" id="get">
+      <div class="get-list">
+        <h2 data-reveal>O que você recebe</h2>
+        <div id="get-tabs">
+          <button type="button" class="on" data-reveal style="--i:1"><span>Design com a identidade da sua marca</span><i></i></button>
+          <button type="button" data-reveal style="--i:2"><span>Funciona bem no celular</span><i></i></button>
+          <button type="button" data-reveal style="--i:3"><span>Preparado para aparecer no Google</span><i></i></button>
+          <button type="button" data-reveal style="--i:4"><span>Botão de WhatsApp e formas de contato</span><i></i></button>
+          <button type="button" data-reveal style="--i:5"><span>Domínio e publicação configurados</span><i></i></button>
+          <button type="button" data-reveal style="--i:6"><span>Suporte depois da entrega</span><i></i></button>
+        </div>
+      </div>
+      <div class="scenes" id="scenes" aria-hidden="true" data-reveal="scale">
+        <div class="scene s-brand on">
+          <div class="sheet"><svg><use href="#marca"/></svg><strong>Sua marca</strong></div>
+          <div class="sw"><i style="background:#4C5BFF"></i><i style="background:#1B1F4B"></i><i style="background:#FFB84C"></i><i style="background:#FF7D5C"></i></div>
+          <div class="aa"><b>Aa</b><span>Títulos firmes,<br>textos fáceis de ler.</span></div>
+        </div>
+        <div class="scene s-phone"><div class="phone"><div class="ph-nav"><b>Sua marca</b><i></i></div><strong>Marque seu horário online.</strong><svg><use href="#agenda"/></svg><u>Agendar</u></div></div>
+        <div class="scene s-search"><div class="bar"><svg><use href="#i-search"/></svg>agendar horário online</div>
+          <div class="hit top"><small>suamarca.com.br</small><b>Sua marca | Agende seu horário online</b><p>Escolha o serviço, o dia e a hora. A confirmação chega no seu celular.</p></div>
+          <div class="hit ghost"><em></em><em></em><em class="s"></em></div><div class="hit ghost"><em></em><em></em><em class="s"></em></div></div>
+        <div class="scene s-contact"><div class="field"><small>Seu nome</small>Camila</div><div class="field"><small>Como podemos ajudar?</small>Vocês têm horário no sábado?</div><div class="wa-btn"><svg><use href="#i-wa"/></svg>Chamar no WhatsApp</div></div>
+        <div class="scene s-domain"><div class="bar"><svg><use href="#i-lock"/></svg>suamarca.com.br</div>
+          <ul><li><svg><use href="#i-check"/></svg>Domínio apontado</li><li><svg><use href="#i-check"/></svg>Conexão segura ativa</li><li><svg><use href="#i-check"/></svg>Site publicado</li></ul></div>
+        <div class="scene s-help"><p class="msg in">Dá para trocar o banner da página inicial?</p><p class="msg out">Dá, sim. Já troquei e está no ar.</p><p class="msg in">Que rápido, obrigada!</p></div>
       </div>
     </section>
 
     <!-- ============================== COMO FUNCIONA ============================== -->
-    <section id="process" class="mx-auto max-w-5xl scroll-mt-24 px-6 py-28">
-      <div class="grid gap-10 md:grid-cols-[200px_1fr]">
-        <h2 class="reveal font-mono text-sm font-normal text-zinc-500"><span class="grad">04</span> / <span data-i18n="process.label"></span></h2>
-        <ol id="process-list" class="grid gap-8 sm:grid-cols-2 lg:grid-cols-4"></ol>
-      </div>
+    <section class="sec wrap" id="process">
+      <h2 data-reveal>Como funciona</h2>
+      <ol class="steps" id="steps">
+        <li data-reveal><i class="rail"></i><b>1</b><h3>Entender</h3><p>Conversamos sobre o seu negócio e o que precisa melhorar.</p></li>
+        <li data-reveal style="--i:1"><i class="rail"></i><b>2</b><h3>Planejar</h3><p>Defino o que será feito, a estrutura e o visual, e você aprova antes de começar.</p></li>
+        <li data-reveal style="--i:2"><i class="rail"></i><b>3</b><h3>Construir</h3><p>Desenvolvo e te mostro o andamento ao longo do caminho.</p></li>
+        <li data-reveal style="--i:3"><i class="rail"></i><b>4</b><h3>Entregar</h3><p>Você revisa, fazemos os ajustes combinados e publicamos.</p></li>
+      </ol>
     </section>
 
     <!-- ============================== QUEM FAZ ============================== -->
-    <section id="about" class="mx-auto max-w-5xl scroll-mt-24 px-6 py-28">
-      <div class="grid gap-10 md:grid-cols-[200px_1fr]">
-        <h2 class="reveal font-mono text-sm font-normal text-zinc-500"><span class="grad">05</span> / <span data-i18n="about.label"></span></h2>
-        <div class="grid items-center gap-10 sm:grid-cols-[auto_1fr]">
-          <div class="reveal mx-auto w-fit sm:mx-0">
-            <div class="ring-grad rounded-full p-[3px]">
-              <div id="avatar" class="grid h-36 w-36 place-items-center overflow-hidden rounded-full bg-zinc-100 font-mono text-4xl font-semibold text-zinc-400 dark:bg-zinc-900 dark:text-zinc-600 lg:h-44 lg:w-44"></div>
-            </div>
-            <div class="mt-1 flex items-start justify-center gap-1 text-zinc-500 dark:text-zinc-400">
-              <svg class="h-7 w-7 -rotate-[100deg]" viewBox="0 0 50 50" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 40C15 15 30 8 45 10"/><path d="M37 4l8 6-7 7"/></svg>
-              <p class="mt-3 whitespace-nowrap font-hand text-2xl leading-6" data-i18n="about.note"></p>
-            </div>
-          </div>
-          <div>
-            <div class="reveal space-y-4 text-lg leading-relaxed text-zinc-600 dark:text-zinc-400" data-i18n="about.body"></div>
-            <a data-link="linkedin" class="reveal u-link mt-6 inline-flex items-center gap-2 text-sm font-medium">
-              <span data-i18n="about.linkedin"></span>
-              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10M7 17 17 7"/></svg>
-            </a>
-          </div>
-        </div>
+    <section class="sec wrap about" id="about">
+      <div class="about-text">
+        <h2 data-reveal>Quem faz</h2>
+        <p class="lead" data-reveal style="--i:1">Aqui não tem intermediário: você fala direto comigo, do primeiro contato à entrega.</p>
+        <p data-reveal style="--i:2">Sou Vínius, engenheiro de software há mais de 7 anos. Já atuei em projetos para bancos, fintechs e startups. Hoje coloco essa experiência a serviço de negócios de todos os tamanhos.</p>
+        <a class="link" data-link="linkedin" href="https://www.linkedin.com/in/viniussanti/" data-reveal style="--i:3">Minha trajetória no LinkedIn <svg><use href="#i-arrow"/></svg></a>
       </div>
+      <figure data-reveal="scale" style="--i:1">
+        <div class="portrait"><img src="assets/foto.jpg" alt="Vínius Santi sorrindo, de camiseta azul" width="512" height="512" loading="lazy" /></div>
+      </figure>
     </section>
 
     <!-- ============================== DÚVIDAS ============================== -->
-    <section id="faq" class="mx-auto max-w-5xl scroll-mt-24 px-6 py-28">
-      <div class="grid gap-10 md:grid-cols-[200px_1fr]">
-        <h2 class="reveal font-mono text-sm font-normal text-zinc-500"><span class="grad">06</span> / <span data-i18n="faq.label"></span></h2>
-        <div id="faq-list" class="border-b border-zinc-200 dark:border-white/10"></div>
+    <section class="sec wrap faq" id="faq">
+      <h2 data-reveal>Dúvidas</h2>
+      <div id="faq-list">
+        <div class="qa" data-reveal><h3><button type="button" aria-expanded="false" aria-controls="a1">Quanto custa?<i></i></button></h3><div class="ans" id="a1"><div><p>Depende do que o seu negócio precisa. Depois de uma conversa, envio uma proposta com escopo e investimento.</p></div></div></div>
+        <div class="qa" data-reveal style="--i:1"><h3><button type="button" aria-expanded="false" aria-controls="a2">Quanto tempo leva?<i></i></button></h3><div class="ans" id="a2"><div><p>Cada projeto é único. O prazo é definido na proposta, antes de começar.</p></div></div></div>
+        <div class="qa" data-reveal style="--i:2"><h3><button type="button" aria-expanded="false" aria-controls="a3">Preciso ter domínio e hospedagem?<i></i></button></h3><div class="ans" id="a3"><div><p>Não. Eu te oriento e configuro tudo. Os custos de domínio e hospedagem, quando houver, são à parte.</p></div></div></div>
+        <div class="qa" data-reveal style="--i:3"><h3><button type="button" aria-expanded="false" aria-controls="a4">O site vai aparecer no Google?<i></i></button></h3><div class="ans" id="a4"><div><p>Ele sai preparado tecnicamente para isso. O posicionamento também depende do conteúdo e do tempo.</p></div></div></div>
+        <div class="qa" data-reveal style="--i:4"><h3><button type="button" aria-expanded="false" aria-controls="a5">E depois da entrega?<i></i></button></h3><div class="ans" id="a5"><div><p>Combinamos o suporte na proposta, para ajustes e dúvidas.</p></div></div></div>
+        <div class="qa" data-reveal style="--i:5"><h3><button type="button" aria-expanded="false" aria-controls="a6">Você atende fora da minha cidade?<i></i></button></h3><div class="ans" id="a6"><div><p>Sim. Todo o processo funciona online.</p></div></div></div>
       </div>
     </section>
 
     <!-- ============================== CONTATO ============================== -->
-    <section id="contact" class="scroll-mt-24 px-4 pb-10 pt-16 sm:px-6">
-      <div class="relative isolate mx-auto max-w-5xl overflow-hidden rounded-3xl border border-zinc-200 bg-white px-6 py-20 text-center dark:border-white/10 dark:bg-zinc-950 sm:px-12">
-        <div class="glow"></div>
-        <p class="reveal font-hand text-2xl text-zinc-500" data-i18n="contact.kicker"></p>
-        <h2 class="reveal mt-4 text-4xl font-semibold leading-tight tracking-tight sm:text-5xl" data-i18n="contact.title"></h2>
-        <p class="reveal mx-auto mt-6 max-w-xl text-balance text-lg text-zinc-600 dark:text-zinc-400" data-i18n="contact.body"></p>
-
-        <div class="reveal mt-10 flex flex-wrap items-center justify-center gap-3">
-          <a data-link="whatsapp" class="inline-flex items-center gap-2 rounded-xl bg-zinc-900 px-6 py-3.5 text-sm font-medium text-white transition hover:-translate-y-0.5 hover:bg-zinc-800 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200">
-            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
-            <span data-i18n="contact.whatsapp"></span>
-          </a>
-          <a data-link="email" class="inline-flex items-center gap-2 rounded-xl border border-zinc-300 px-6 py-3.5 text-sm font-medium transition hover:-translate-y-0.5 hover:border-zinc-400 dark:border-white/15 dark:hover:border-white/30">
-            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-            <span data-i18n="contact.email"></span>
-          </a>
+    <section class="wrap" id="contact">
+      <div class="final" data-reveal="scale">
+        <div class="final-text">
+          <h2>Vamos conversar sobre o seu negócio?</h2>
+          <p>Me conta o que você precisa. Eu respondo com as possibilidades e uma proposta sem compromisso.</p>
+        </div>
+        <div class="composer">
+          <p id="need-label">Do que você precisa?</p>
+          <div class="chips" id="needs" role="group" aria-labelledby="need-label">
+            <button type="button" aria-pressed="false" data-need="um site">Site</button>
+            <button type="button" aria-pressed="false" data-need="uma landing page">Landing page</button>
+            <button type="button" aria-pressed="false" data-need="uma automação">Automação</button>
+            <button type="button" aria-pressed="false" data-need="um assistente com IA">Assistente com IA</button>
+            <button type="button" aria-pressed="false" data-need="um sistema sob medida">Sistema</button>
+          </div>
+          <p class="msg out draft" id="draft" aria-live="polite">Olá, Vínius! Vim pelo seu site e gostaria de um orçamento.</p>
+          <div class="actions">
+            <a class="btn btn-main" id="send" href="#contact" data-link="quote"><svg><use href="#i-wa"/></svg> Chamar no WhatsApp</a>
+            <a class="btn btn-ghost" href="#contact" data-link="email">Enviar e-mail</a>
+          </div>
         </div>
       </div>
     </section>
   </main>
 
   <!-- ============================== RODAPÉ ============================== -->
-  <footer class="mx-auto flex max-w-5xl flex-col items-center justify-between gap-3 px-6 pb-24 pt-10 text-sm text-zinc-500 sm:flex-row md:pb-10">
-    <p>© <span id="year"></span> <span data-profile="name"></span> · <span data-i18n="footer.built"></span></p>
-    <a href="#top" class="u-link" data-i18n="footer.top"></a>
+  <footer class="foot wrap">
+    <div class="foot-top">
+      <div>
+        <a href="#top" class="logo">Vínius Santi</a>
+        <p>Sites, automações e sistemas sob medida, feitos direto por quem atende você.</p>
+      </div>
+      <nav aria-label="Rodapé">
+        <a href="#services">Serviços</a><a href="#work">Projetos</a><a href="#process">Como funciona</a><a href="#about">Quem faz</a><a href="#faq">Dúvidas</a>
+      </nav>
+      <nav aria-label="Redes sociais">
+        <a data-link="linkedin" href="https://www.linkedin.com/in/viniussanti/">LinkedIn</a><a data-link="github" href="https://github.com/SantiVinius">GitHub</a>
+      </nav>
+    </div>
+    <div class="foot-end">
+      <p>© <span id="year">2026</span> Vínius Santi. Todos os direitos reservados.</p>
+      <button type="button" id="motion">Pausar animações</button>
+    </div>
   </footer>
 
-  <!-- ============================== WHATSAPP FLUTUANTE (celular) ============================== -->
-  <a id="wa-float" data-link="whatsapp" class="off fixed bottom-5 right-5 z-40 grid h-14 w-14 place-items-center rounded-full bg-[#25D366] text-white shadow-lg shadow-black/20 md:hidden">
-    <svg class="h-7 w-7" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.75-.86-2.02-.96-.27-.1-.47-.15-.67.15-.2.3-.77.96-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.25-.46-2.38-1.47-.88-.79-1.47-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.6-.92-2.2-.24-.58-.49-.5-.67-.5h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.08.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.7.63.71.22 1.36.19 1.87.12.57-.09 1.75-.72 2-1.41.25-.69.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35M12.05 21.5h-.01a9.46 9.46 0 0 1-4.82-1.32l-.35-.21-3.58.94.96-3.49-.23-.36a9.43 9.43 0 0 1-1.45-5.03c0-5.22 4.25-9.47 9.48-9.47a9.4 9.4 0 0 1 6.7 2.78 9.4 9.4 0 0 1 2.77 6.7c0 5.23-4.25 9.47-9.47 9.47m8.06-17.53A11.32 11.32 0 0 0 12.05.63C5.77.63.66 5.74.66 12.02c0 2 .52 3.96 1.52 5.69L.57 23.6l6.04-1.58a11.4 11.4 0 0 0 5.44 1.39h.01c6.28 0 11.39-5.11 11.39-11.39 0-3.04-1.18-5.9-3.34-8.05"/></svg>
-  </a>
+  <a class="wa-float off" id="wa-float" href="#contact" data-link="quote" aria-label="Fale comigo no WhatsApp"><svg><use href="#i-wa"/></svg></a>
 
-  <script src="content.js"></script>
   <script src="main.js"></script>
 </body>
 </html>
