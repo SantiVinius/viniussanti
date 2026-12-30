@@ -65,7 +65,7 @@ const CONTATO = {
   }), { rootMargin: '80px' });
   const ticker = $('#ticker');
   if (ticker) ticker.innerHTML = ticker.innerHTML.repeat(4);
-  [$('.aura'), $('#stage'), $('.ticker'), $('.lp'), $('.flow'), $('.plan'), $('.typing'), $('.final'), $('#scenes'), $('#duo'), $('#cases'), $('#trip'), $('#vs'), $('#day')].filter(Boolean).forEach((el) => live.observe(el));
+  [$('.aura'), $('#stage'), $('.ticker'), $('.lp'), $('.flow'), $('.plan'), $('.typing'), $('.final'), $('#scenes'), $('#duo'), $('#cases'), $('#trip'), $('#vs'), $('#day'), $('#talkie')].filter(Boolean).forEach((el) => live.observe(el));
   const ready = async (el) => { while (!visible.get(el) || document.hidden || isStill()) await wait(300); };
 
   /* ----- Cena do topo: pedido do cliente, ajuste no design, site no ar ----- */
@@ -145,6 +145,49 @@ const CONTATO = {
       s.classList.remove('hid');
     }
   }));
+
+  /* ------------------------ Conversa de exemplo ------------------------ */
+  const log = $('#log');
+  if (log) {
+    const got = $('#got');
+    let talk = 0, finish = null;
+    const say = (cls, text) => {
+      const p = document.createElement('p');
+      p.className = 'msg ' + cls;
+      p.textContent = text;
+      log.append(p);
+      log.scrollTop = log.scrollHeight;
+      return p;
+    };
+    $$('#asks button').forEach((b) => b.addEventListener('click', async () => {
+      if (finish) finish(); // completa a resposta anterior antes de começar outra
+      const me = ++talk, { a, t, d, n } = b.dataset;
+      say('out', b.textContent);
+      const p = say('in', '');
+      log.setAttribute('aria-busy', 'true'); // leitores de tela leem só a resposta completa
+      const result = () => {
+        got.classList.remove('wait');
+        $('b', got).textContent = t; $('p', got).textContent = d; $('small', got).textContent = n;
+        got.classList.remove('pop'); void got.offsetWidth; got.classList.add('pop');
+      };
+      finish = () => { p.classList.remove('dots'); p.textContent = a; log.setAttribute('aria-busy', 'false'); log.scrollTop = log.scrollHeight; result(); finish = null; };
+      if (isStill()) return finish();
+      p.classList.add('dots');
+      p.innerHTML = '<i></i><i></i><i></i>';
+      log.scrollTop = log.scrollHeight;
+      await wait(900);
+      if (me !== talk || !finish) return;
+      p.classList.remove('dots');
+      p.textContent = '';
+      for (const w of a.split(' ')) {
+        p.textContent += (p.textContent ? ' ' : '') + w;
+        log.scrollTop = log.scrollHeight;
+        await wait(45);
+        if (me !== talk || !finish) return;
+      }
+      finish();
+    }));
+  }
 
   /* ------------------ "em construção" sendo digitado ------------------ */
   (async function type() {
