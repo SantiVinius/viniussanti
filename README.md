@@ -5,6 +5,7 @@ Landing page comercial, em HTML, CSS e JavaScript puros. Sem build e sem bibliot
 | Arquivo | O que tem |
 |---|---|
 | `index.html` | Estrutura, textos e desenhos em SVG. O modelo para incluir um projeto está comentado na seção Projetos |
+| `sites-profissionais/` | Página do serviço de sites. Funciona sozinha, para o Google e para anúncios |
 | `styles.css` | Visual e animações. As cores ficam no topo do arquivo |
 | `main.js` | Interações. WhatsApp, e-mail e mensagem padrão ficam no topo do arquivo |
 | `assets/` | Foto, ícone e imagem de prévia (`og.jpg`) |

@@ -1,5 +1,6 @@
 /* =====================================================================
-   Seus dados de contato ficam aqui. Os textos ficam no index.html.
+   Seus dados de contato ficam aqui. Os textos ficam no HTML de cada página.
+   Este arquivo serve a todas as páginas: cada bloco só roda se existir nela.
    ===================================================================== */
 const CONTATO = {
   // Só números, com 55 + DDD. Vazio: os botões de orçamento abrem o e-mail.
@@ -17,10 +18,12 @@ const CONTATO = {
   const isStill = () => root.classList.contains('still');
 
   /* ------------------------------ Contato ------------------------------ */
+  // Cada página pode ter a própria mensagem em <body data-mensagem="...">
+  const mensagem = document.body.dataset.mensagem || CONTATO.mensagem;
   const quoteLink = (msg) => (CONTATO.whatsapp
     ? `https://wa.me/${CONTATO.whatsapp}?text=${encodeURIComponent(msg)}`
     : `mailto:${CONTATO.email}?subject=${encodeURIComponent(CONTATO.assunto)}&body=${encodeURIComponent(msg)}`);
-  $$('[data-link="quote"]').forEach((a) => (a.href = quoteLink(CONTATO.mensagem)));
+  $$('[data-link="quote"]').forEach((a) => (a.href = quoteLink(mensagem)));
   $$('[data-link="email"]').forEach((a) => (a.href = `mailto:${CONTATO.email}?subject=${encodeURIComponent(CONTATO.assunto)}`));
   $$('[data-link]').forEach((a) => { if (a.href.startsWith('http')) { a.target = '_blank'; a.rel = 'noopener noreferrer'; } });
   $('#year').textContent = new Date().getFullYear();
@@ -33,7 +36,7 @@ const CONTATO = {
     b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true');
     const picked = needs.filter((x) => x.getAttribute('aria-pressed') === 'true').map((x) => x.dataset.need);
     const list = picked.length > 1 ? picked.slice(0, -1).join(', ') + ' e ' + picked.at(-1) : picked[0];
-    const msg = list ? `Olá, Vínius! Vim pelo seu site e gostaria de um orçamento para ${list}.` : CONTATO.mensagem;
+    const msg = list ? `Olá, Vínius! Vim pelo seu site e gostaria de um orçamento para ${list}.` : mensagem;
     $('#send').href = quoteLink(msg);
     draft.classList.add('swap');
     clearTimeout(draftTimer);
@@ -60,14 +63,14 @@ const CONTATO = {
     e.target.classList.toggle('rest', !e.isIntersecting);
   }), { rootMargin: '80px' });
   const ticker = $('#ticker');
-  const block = ticker.innerHTML;
-  ticker.innerHTML = block.repeat(4);
-  [$('.aura'), $('#stage'), $('.ticker'), $('.lp'), $('.flow'), $('.plan'), $('.typing'), $('.final'), $('#scenes')].forEach((el) => live.observe(el));
+  if (ticker) ticker.innerHTML = ticker.innerHTML.repeat(4);
+  [$('.aura'), $('#stage'), $('.ticker'), $('.lp'), $('.flow'), $('.plan'), $('.typing'), $('.final'), $('#scenes'), $('#duo'), $('#cases')].filter(Boolean).forEach((el) => live.observe(el));
   const ready = async (el) => { while (!visible.get(el) || document.hidden || isStill()) await wait(300); };
 
   /* ----- Cena do topo: pedido do cliente, ajuste no design, site no ar ----- */
   (async function scene() {
     const stage = $('#stage');
+    if (!stage) return;
     const steps = ['s1', 's2', 's3', 's4', 's5', 's6', 's7'];
     const pause = [1000, 1300, 1100, 1000, 1700, 1000, 6500];
     if (isStill()) stage.classList.add(...steps);
@@ -104,21 +107,23 @@ const CONTATO = {
 
   /* ------------------- Comparador: rascunho x pronto ------------------- */
   const compare = $('#compare'), split = $('#split');
-  let cur = 8, goal = 8, sliding = false;
-  const slide = () => {
-    cur += (goal - cur) * (isStill() ? 1 : 0.13);
-    if (Math.abs(goal - cur) < 0.05) cur = goal;
-    compare.style.setProperty('--split', cur + '%');
-    sliding = cur !== goal;
-    if (sliding) requestAnimationFrame(slide);
-  };
-  const slideTo = (v) => { goal = v; if (!sliding) { sliding = true; requestAnimationFrame(slide); } };
-  compare.style.setProperty('--split', '8%');
-  split.addEventListener('input', () => slideTo(+split.value));
-  const once = new IntersectionObserver((l) => l.forEach((e) => {
-    if (e.isIntersecting) { once.disconnect(); setTimeout(() => slideTo(+split.value), 700); }
-  }), { threshold: 0.5 });
-  once.observe(compare);
+  if (compare) {
+    let cur = 8, goal = 8, sliding = false;
+    const slide = () => {
+      cur += (goal - cur) * (isStill() ? 1 : 0.13);
+      if (Math.abs(goal - cur) < 0.05) cur = goal;
+      compare.style.setProperty('--split', cur + '%');
+      sliding = cur !== goal;
+      if (sliding) requestAnimationFrame(slide);
+    };
+    const slideTo = (v) => { goal = v; if (!sliding) { sliding = true; requestAnimationFrame(slide); } };
+    compare.style.setProperty('--split', '8%');
+    split.addEventListener('input', () => slideTo(+split.value));
+    const once = new IntersectionObserver((l) => l.forEach((e) => {
+      if (e.isIntersecting) { once.disconnect(); setTimeout(() => slideTo(+split.value), 700); }
+    }), { threshold: 0.5 });
+    once.observe(compare);
+  }
 
   /* ----------------------- Assistente de exemplo ----------------------- */
   const answer = $('#ask-answer');
@@ -142,7 +147,9 @@ const CONTATO = {
 
   /* ------------------ "em construção" sendo digitado ------------------ */
   (async function type() {
-    const el = $('#typed'), text = el.textContent;
+    const el = $('#typed');
+    if (!el) return;
+    const text = el.textContent;
     for (;;) {
       await ready($('.typing'));
       for (let i = 0; i <= text.length && !isStill(); i++) { el.textContent = text.slice(0, i); await wait(95); }
@@ -155,27 +162,29 @@ const CONTATO = {
 
   /* ------------------------- O que você recebe ------------------------- */
   const tabs = $$('#get-tabs button'), scenes = $$('.scene'), tabBox = $('#get-tabs');
-  let active = 0, auto = true;
-  const show = (i) => {
-    active = i;
-    tabs.forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-pressed', k === i); });
-    scenes.forEach((s, k) => s.classList.toggle('on', k === i));
-  };
-  const pick = (i) => { auto = false; tabBox.classList.remove('auto'); if (i !== active) show(i); };
-  tabs.forEach((b, i) => {
-    b.addEventListener('click', () => pick(i));
-    b.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && pick(i));
-  });
-  show(0);
-  (async function rotate() {
-    await ready($('#scenes'));
-    while (auto) {
-      tabBox.classList.add('auto');
-      await wait(4500);
+  if (tabBox) {
+    let active = 0, auto = true;
+    const show = (i) => {
+      active = i;
+      tabs.forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-pressed', k === i); });
+      scenes.forEach((s, k) => s.classList.toggle('on', k === i));
+    };
+    const pick = (i) => { auto = false; tabBox.classList.remove('auto'); if (i !== active) show(i); };
+    tabs.forEach((b, i) => {
+      b.addEventListener('click', () => pick(i));
+      b.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && pick(i));
+    });
+    show(0);
+    (async function rotate() {
       await ready($('#scenes'));
-      if (auto) show((active + 1) % tabs.length);
-    }
-  })();
+      while (auto) {
+        tabBox.classList.add('auto');
+        await wait(4500);
+        await ready($('#scenes'));
+        if (auto) show((active + 1) % tabs.length);
+      }
+    })();
+  }
 
   /* ------------------------------ Dúvidas ------------------------------ */
   const qas = $$('.qa');
@@ -190,19 +199,21 @@ const CONTATO = {
 
   /* ---------------------------- Menu mobile ---------------------------- */
   const head = $('#head'), menu = $('#menu'), burger = $('#burger');
-  $$('a', menu).forEach((a, i) => a.style.setProperty('--n', i));
-  const setMenu = (open) => {
-    head.classList.toggle('open', open);
-    menu.classList.toggle('open', open);
-    menu.inert = !open;
-    burger.setAttribute('aria-expanded', open);
-    burger.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
-    root.style.overflow = open ? 'hidden' : '';
-  };
-  burger.addEventListener('click', () => setMenu(!menu.classList.contains('open')));
-  menu.addEventListener('click', (e) => e.target.closest('a') && setMenu(false));
-  addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.classList.contains('open')) { setMenu(false); burger.focus(); } });
-  matchMedia('(min-width: 941px)').addEventListener('change', (e) => e.matches && setMenu(false));
+  if (menu) {
+    $$('a', menu).forEach((a, i) => a.style.setProperty('--n', i));
+    const setMenu = (open) => {
+      head.classList.toggle('open', open);
+      menu.classList.toggle('open', open);
+      menu.inert = !open;
+      burger.setAttribute('aria-expanded', open);
+      burger.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
+      root.style.overflow = open ? 'hidden' : '';
+    };
+    burger.addEventListener('click', () => setMenu(!menu.classList.contains('open')));
+    menu.addEventListener('click', (e) => e.target.closest('a') && setMenu(false));
+    addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.classList.contains('open')) { setMenu(false); burger.focus(); } });
+    matchMedia('(min-width: 941px)').addEventListener('change', (e) => e.matches && setMenu(false));
+  }
 
   /* --------------------------- Rolagem suave --------------------------- */
   // Feita aqui porque alguns sistemas desligam a rolagem suave do navegador.
@@ -237,7 +248,15 @@ const CONTATO = {
     target.focus({ preventScroll: true });
     cleanUrl();
   });
-  if (location.hash) setTimeout(cleanUrl, 0);
+  // Link vindo de outra página (ex.: /#services): vai até a seção e limpa o endereço
+  if (location.hash) {
+    const target = document.getElementById(location.hash.slice(1));
+    const arrive = () => {
+      if (target) scrollTo(0, target.getBoundingClientRect().top + scrollY - 40);
+      cleanUrl();
+    };
+    if (document.readyState === 'complete') arrive(); else addEventListener('load', arrive);
+  }
 
   /* ------------------- Efeitos ligados à rolagem ------------------- */
   const steps = $$('#steps li');

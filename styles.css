@@ -1,7 +1,7 @@
 /* =====================================================================
    1. Base   2. Botões   3. Menu   4. Topo   5. Serviços   6. Projetos
    7. O que você recebe   8. Como funciona   9. Quem faz   10. Dúvidas
-   11. Contato   12. Rodapé   13. Movimento   14. Telas menores
+   11. Contato   12. Rodapé   13. Movimento   14. Telas menores   15. Páginas de serviço
    ===================================================================== */
 :root {
   --bg: #080C0A;
@@ -216,6 +216,7 @@ main:focus { outline: none; }
 .card:hover::before, .card:hover::after { opacity: 1; }
 .card-text { padding: 1.75rem 1.75rem 0; }
 .card-text p { margin-top: .5rem; max-width: 30rem; color: var(--soft); }
+.card-text .link { margin-top: .6rem; }
 
 .compare { --split: 56%; position: relative; flex: 1; min-height: 21.5rem; margin: 1.75rem 0 0 1.75rem; border-radius: 12px 0 0 0; overflow: hidden; box-shadow: 0 0 0 1px var(--line); }
 .mock { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 1.1rem 1.6rem 0; }
@@ -477,3 +478,96 @@ figure:hover .portrait img { transform: scale(1.035); filter: none; }
   .foot { padding-bottom: 5.5rem; }
 }
 @media (hover: none) { .card:hover { transform: none; } }
+
+/* ------------------------- 15. Páginas de serviço -------------------------
+   Usam as mesmas seções da página inicial, com um topo próprio e sem menu. */
+.solo .head-row { justify-content: space-between; }
+.s-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); align-items: center; gap: clamp(2rem, 5vw, 4.5rem); padding-bottom: 3rem; }
+.solo .hero h1 { max-width: 11ch; font-size: clamp(2.7rem, 5.6vw, 4.75rem); }
+.s-hero > div:first-child > p { max-width: 30rem; margin: 1.6rem 0 2rem; font-size: 1.1875rem; line-height: 1.55; color: var(--soft); }
+.duo { position: relative; padding: 0 0 4.5rem; }
+.win, .cell { transform: translate3d(calc(var(--px, 0) * 1px), calc(var(--py, 0) * 1px), 0); }
+.win { border-radius: 14px; background: #131C17; overflow: hidden; box-shadow: inset 0 0 0 1px var(--line-2), 0 50px 100px -40px #000, 0 0 130px -40px rgb(34 197 94 / .6); }
+.win-top { display: flex; align-items: center; gap: .4rem; padding: .65rem .9rem; font-size: .8125rem; color: var(--soft); }
+.win-top i { width: .6rem; height: .6rem; border-radius: 50%; background: var(--line-2); }
+.win-top span { display: flex; align-items: center; gap: .35rem; margin: 0 auto; padding: .1rem .9rem; border-radius: 99px; background: rgb(8 12 10 / .6); translate: -1.4rem 0; } .win-top svg { width: .8rem; height: .8rem; }
+.win-in { position: relative; container-type: inline-size; aspect-ratio: 53 / 36; background: #EEF2EF; }
+.win .frame { --u: calc(100cqw / 53); --x: 0; --y: 0; --h: 36; } .win .fi { border-radius: 0; }
+.cell { position: absolute; right: -.5rem; bottom: 0; width: 31%; min-width: 9rem; aspect-ratio: 9 / 17.5; padding: 1rem .9rem 0; display: flex; flex-direction: column; border-radius: 24px; background: #EEF2EF; color: #12251C; overflow: hidden; box-shadow: 0 0 0 6px #050806, 0 0 0 7px var(--line-2), 0 40px 70px -20px #000; }
+.cell-nav { display: flex; align-items: center; gap: .3rem; font-size: .8rem; letter-spacing: -.02em; } .cell-nav svg { width: .95rem; height: .95rem; } .cell-nav i { width: .95rem; height: .35rem; margin-left: auto; border-block: 1.5px solid; }
+.cell strong { margin-top: 1.1rem; font-size: 1.3rem; font-weight: 600; line-height: 1.04; letter-spacing: -.045em; }
+.cell > span { align-self: flex-start; margin: .8rem 0 1rem; padding: .45rem .7rem; border-radius: 7px; background: #12251C; color: #EEF2EF; font-size: .75rem; font-weight: 540; }
+.cell-art { flex: 1; min-height: 0; width: calc(100% + 1.8rem); margin-inline: -.9rem; }
+.ping { position: absolute; left: 1.25rem; bottom: 1.25rem; z-index: 2; display: flex; align-items: center; gap: .8rem; padding: .8rem 1.1rem .8rem .9rem; border-radius: 14px; background: #18231C; box-shadow: inset 0 0 0 1px var(--line-2), inset 0 1px 0 rgb(163 255 181 / .3), 0 24px 50px -14px #000; font-size: .9rem; line-height: 1.35; color: var(--soft); animation: ping 7s var(--ease) infinite; }
+.ping b { display: block; font-weight: 560; color: var(--text); }
+.ping svg { flex: none; width: 1.9rem; height: 1.9rem; padding: .35rem; border-radius: 50%; background: var(--green); color: var(--on-green); }
+@keyframes ping { 0%, 14% { opacity: 0; transform: translateY(16px); } 22%, 90% { opacity: 1; transform: none; } 97%, 100% { opacity: 0; transform: translateY(-8px); } }
+
+#when { padding-bottom: 0; }
+/* Cenas de antes e depois. Com as animações pausadas, fica o "depois" */
+.cases { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; margin-top: 2.75rem; }
+.case-text { padding: 1.4rem 1.6rem 1.75rem; } .case-text p { margin-top: .5rem; }
+.case-text p, .inc p, .more p { color: var(--soft); }
+.ba { position: relative; display: flex; flex-direction: column; gap: .9rem; height: 17.5rem; padding: 3.75rem 1.4rem 1.4rem; border-bottom: 1px solid var(--line); background: radial-gradient(18rem 13rem at 75% 0, rgb(34 197 94 / .13), transparent 80%), rgb(8 12 10 / .45); line-height: 1.4; }
+.lay { position: relative; flex: 1; } .lay > * { position: absolute; inset: 0; }
+.state { position: absolute; left: 1.4rem; top: 1.2rem; display: grid; font-size: .875rem; }
+.state b { grid-area: 1 / 1; justify-self: start; padding: .2rem .7rem; border-radius: 99px; font-weight: 540; color: var(--mint); background: rgb(34 197 94 / .16); } .state b:first-child { color: #FFC978; background: rgb(255 184 76 / .13); }
+.old, .state b:first-child { opacity: 0; animation: before 9s var(--ease) calc(var(--i) * 500ms) infinite both; }
+.new, .state b:last-child { animation: after 9s var(--ease) calc(var(--i) * 500ms) infinite both; }
+@keyframes before { 0% { opacity: 0; transform: translateY(12px); } 6%, 44% { opacity: 1; transform: none; } 49%, 100% { opacity: 0; transform: translateY(-10px); } }
+@keyframes after { 0%, 45% { opacity: 0; transform: translateY(14px); } 51%, 95% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-10px); } }
+.js .cases .card:not(.in) * { animation-play-state: paused; }
+.lay .none { bottom: auto; padding: 1.6rem 1rem; border-radius: 14px; border: 1.5px dashed var(--line-2); text-align: center; color: var(--soft); }
+.lay .hit { bottom: auto; }
+.mini { flex: 1; display: flex; flex-direction: column; margin-bottom: -1.4rem; border-radius: 12px 12px 0 0; overflow: hidden; background: #1A251F; box-shadow: 0 0 0 1px var(--line-2); }
+.mini-top { display: flex; gap: .3rem; padding: .55rem .7rem; } .mini-top i { width: .45rem; height: .45rem; border-radius: 50%; background: var(--line-2); }
+.retro { padding: .8rem; background: #D8D5C8; color: #2C2C66; font: 400 .8rem/1.4 "Times New Roman", serif; text-align: center; }
+.retro b { display: block; font-size: 1.25rem; color: #8A1F1F; } .retro u { font-size: .75rem; } .retro p { margin-top: .5rem; } .retro small { color: #55534A; font-size: .75rem; }
+.retro span { display: block; width: 60%; height: .6rem; margin: .5rem auto .2rem; border: 1px solid #77746A; } .retro span i { display: block; width: 35%; height: 100%; background: #6A6AA8; animation: load 9s linear calc(var(--i) * 500ms) infinite both; }
+@keyframes load { 0% { width: 4%; } 38%, 100% { width: 35%; } }
+.fresh { padding: .9rem 1rem; background: #EEF2EF; color: #12251C; } .fresh em { display: flex; align-items: center; gap: .35rem; font-style: normal; font-weight: 600; font-size: .8125rem; } .fresh em svg { width: .95rem; height: .95rem; }
+.fresh strong { display: block; width: 52%; margin: .8rem 0 .7rem; font-size: 1.2rem; font-weight: 600; line-height: 1.05; letter-spacing: -.04em; } .fresh span { display: inline-block; padding: .35rem .6rem; border-radius: 6px; background: #12251C; color: #EEF2EF; font-size: .72rem; font-weight: 540; }
+.fresh-art { position: absolute; right: 0; bottom: 0; width: 42%; height: 82%; }
+.asks { display: flex; flex-direction: column; gap: .55rem; } .asks .msg { max-width: none; }
+.asks .msg:nth-child(2) { margin-left: 1.5rem; } .asks .msg:nth-child(3) { margin-left: .6rem; }
+.asks .msg { animation: pop 9s var(--ease) calc(var(--i) * 500ms) infinite both; } .asks .msg:nth-child(2) { animation-name: pop2; } .asks .msg:nth-child(3) { animation-name: pop3; }
+@keyframes pop { 0%, 2% { opacity: 0; transform: translateY(12px) scale(.95); } 7%, 100% { opacity: 1; transform: none; } }
+@keyframes pop2 { 0%, 10% { opacity: 0; transform: translateY(12px) scale(.95); } 15%, 100% { opacity: 1; transform: none; } }
+@keyframes pop3 { 0%, 18% { opacity: 0; transform: translateY(12px) scale(.95); } 23%, 100% { opacity: 1; transform: none; } }
+.info { display: grid; align-content: start; gap: .35rem; } .info p { display: flex; align-items: center; gap: .75rem; padding: .45rem .75rem; border-radius: 11px; background: rgb(163 255 181 / .06); box-shadow: inset 0 0 0 1px rgb(34 197 94 / .28); font-size: .875rem; line-height: 1.3; color: var(--soft); }
+.info b { display: block; font-weight: 540; color: var(--text); } .info svg { flex: none; width: 1.4rem; height: 1.4rem; padding: .25rem; border-radius: 50%; background: rgb(34 197 94 / .2); color: var(--mint); }
+
+.inc { display: grid; grid-template-columns: 1fr 1fr; gap: 2.25rem 4rem; margin-top: 3rem; }
+.inc li { display: flex; gap: 1.1rem; }
+.inc svg { flex: none; width: 1.9rem; height: 1.9rem; padding: .35rem; border-radius: 9px; background: rgb(34 197 94 / .16); color: var(--mint); }
+.inc h3 { font-size: 1.25rem; } .inc p { margin-top: .25rem; }
+.more { display: grid; grid-template-columns: 1fr 1.2fr; gap: .6rem 3rem; align-items: center; margin-top: 3.5rem; padding: 1.75rem 2rem; border-radius: 18px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); }
+
+.seek { display: grid; grid-template-columns: 1.05fr 1fr; gap: 2.5rem clamp(2rem, 5vw, 5rem); align-items: center; padding: clamp(1.75rem, 5vw, 4rem); border-radius: 28px; background: radial-gradient(38rem 28rem at 100% 0, rgb(34 197 94 / .2), transparent 75%), var(--card); box-shadow: inset 0 0 0 1px var(--line), inset 0 1px 0 rgb(163 255 181 / .25); }
+.seek-text p { margin-top: 1.4rem; max-width: 33rem; font-size: 1.125rem; color: #C2CFC7; }
+.talk { display: flex; flex-direction: column; gap: 1rem; }
+.talk .msg { font-size: 1.0625rem; padding: .85rem 1.1rem; }
+.reply { padding: 1.25rem; border-radius: 4px 18px 18px; background: rgb(8 12 10 / .72); box-shadow: inset 0 0 0 1px var(--line-2); font-size: 1.0625rem; line-height: 1.5; }
+.reply p b { color: var(--mint); font-weight: 560; }
+.src { display: flex; align-items: center; gap: .8rem; margin-top: 1.1rem; padding: .8rem .9rem; border-radius: 12px; background: rgb(163 255 181 / .07); box-shadow: inset 0 0 0 1px rgb(34 197 94 / .4); font-size: .95rem; line-height: 1.35; color: var(--soft); }
+.src b { display: block; font-weight: 540; color: var(--text); } .src svg { flex: none; width: 1.7rem; height: 1.7rem; color: var(--mint); } .src svg:last-child { width: 1.2rem; height: 1.2rem; margin-left: auto; }
+.js .in .talk > * { animation: rise 700ms var(--ease) 500ms backwards; } .js .in .talk > .reply { animation-delay: 1300ms; } .js .in .src { animation: rise 700ms var(--ease) 2000ms backwards; }
+.final-note { margin-bottom: 1.5rem; font-size: 1.125rem; color: #C2CFC7; }
+
+@media (max-width: 940px) {
+  .solo .head-cta { display: inline-flex; }
+  .s-hero, .seek { grid-template-columns: minmax(0, 1fr); }
+  .solo .hero h1 { max-width: 13ch; }
+  .duo { max-width: 40rem; }
+  .cases { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .cell { right: 0; }
+}
+@media (min-width: 721px) and (max-width: 940px) { .cases .card { display: grid; grid-template-columns: 1fr 1fr; align-items: center; } .ba { border: 0; } }
+@media (max-width: 720px) {
+  .inc, .more { grid-template-columns: minmax(0, 1fr); }
+  .inc { gap: 1.6rem; margin-top: 2.25rem; } .cases { margin-top: 2rem; }
+  .more { padding: 1.5rem; margin-top: 2.5rem; }
+  .duo { padding-bottom: 7rem; }
+  .ping { left: 0; bottom: 1.5rem; padding: .6rem .8rem; gap: .6rem; font-size: 0; } .ping b { font-size: .875rem; white-space: nowrap; } .ping svg { width: 1.6rem; height: 1.6rem; }
+  .cell { padding: .9rem .8rem 0; border-radius: 20px; } .cell strong { margin-top: .8rem; font-size: 1.1rem; } .cell > span { font-size: .6875rem; padding: .4rem .55rem; white-space: nowrap; } .cell-art { width: calc(100% + 1.6rem); margin-inline: -.8rem; }
+}
