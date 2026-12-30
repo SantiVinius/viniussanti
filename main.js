@@ -64,7 +64,7 @@ const CONTATO = {
   }), { rootMargin: '80px' });
   const ticker = $('#ticker');
   if (ticker) ticker.innerHTML = ticker.innerHTML.repeat(4);
-  [$('.aura'), $('#stage'), $('.ticker'), $('.lp'), $('.flow'), $('.plan'), $('.typing'), $('.final'), $('#scenes'), $('#duo'), $('#cases')].filter(Boolean).forEach((el) => live.observe(el));
+  [$('.aura'), $('#stage'), $('.ticker'), $('.lp'), $('.flow'), $('.plan'), $('.typing'), $('.final'), $('#scenes'), $('#duo'), $('#cases'), $('#trip'), $('#vs')].filter(Boolean).forEach((el) => live.observe(el));
   const ready = async (el) => { while (!visible.get(el) || document.hidden || isStill()) await wait(300); };
 
   /* ----- Cena do topo: pedido do cliente, ajuste no design, site no ar ----- */
@@ -184,6 +184,23 @@ const CONTATO = {
         if (auto) show((active + 1) % tabs.length);
       }
     })();
+  }
+
+  /* ------------------------------- Partes ------------------------------- */
+  // A página de exemplo se completa conforme cada explicação chega ao meio da tela
+  const parts = $('#parts');
+  if (parts) {
+    const items = $$('li', parts), blocks = $$('.pt', parts);
+    const build = () => {
+      const line = innerHeight * (innerWidth > 940 ? 0.62 : 0.82);
+      let now = -1;
+      items.forEach((li, i) => { if (li.getBoundingClientRect().top < line) now = i; });
+      blocks.forEach((b, i) => { b.classList.toggle('made', i <= now); b.classList.toggle('now', i === now); });
+      items.forEach((li, i) => li.classList.toggle('now', i === now));
+    };
+    addEventListener('scroll', () => requestAnimationFrame(build), { passive: true });
+    addEventListener('resize', build);
+    build();
   }
 
   /* ------------------------------ Dúvidas ------------------------------ */
