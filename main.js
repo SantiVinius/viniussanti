@@ -30,14 +30,15 @@ const CONTATO = {
 
   // Monta a mensagem conforme o que a pessoa marca
   const needs = $$('#needs button');
+  const intro = $('#needs')?.dataset.intro || 'Olá, Vínius! Vim pelo seu site e gostaria de um orçamento para';
   const draft = $('#draft');
   let draftTimer;
   needs.forEach((b) => b.addEventListener('click', () => {
     b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true');
     const picked = needs.filter((x) => x.getAttribute('aria-pressed') === 'true').map((x) => x.dataset.need);
     const list = picked.length > 1 ? picked.slice(0, -1).join(', ') + ' e ' + picked.at(-1) : picked[0];
-    const msg = list ? `Olá, Vínius! Vim pelo seu site e gostaria de um orçamento para ${list}.` : mensagem;
-    $('#send').href = quoteLink(msg);
+    const msg = list ? `${intro} ${list}.` : mensagem;
+    $$('#send, [data-follow]').forEach((a) => (a.href = quoteLink(msg)));
     draft.classList.add('swap');
     clearTimeout(draftTimer);
     draftTimer = setTimeout(() => { draft.textContent = msg; draft.classList.remove('swap'); }, 200);
@@ -64,7 +65,7 @@ const CONTATO = {
   }), { rootMargin: '80px' });
   const ticker = $('#ticker');
   if (ticker) ticker.innerHTML = ticker.innerHTML.repeat(4);
-  [$('.aura'), $('#stage'), $('.ticker'), $('.lp'), $('.flow'), $('.plan'), $('.typing'), $('.final'), $('#scenes'), $('#duo'), $('#cases'), $('#trip'), $('#vs')].filter(Boolean).forEach((el) => live.observe(el));
+  [$('.aura'), $('#stage'), $('.ticker'), $('.lp'), $('.flow'), $('.plan'), $('.typing'), $('.final'), $('#scenes'), $('#duo'), $('#cases'), $('#trip'), $('#vs'), $('#day')].filter(Boolean).forEach((el) => live.observe(el));
   const ready = async (el) => { while (!visible.get(el) || document.hidden || isStill()) await wait(300); };
 
   /* ----- Cena do topo: pedido do cliente, ajuste no design, site no ar ----- */
@@ -184,6 +185,23 @@ const CONTATO = {
         if (auto) show((active + 1) % tabs.length);
       }
     })();
+  }
+
+  /* ---------------------------- Calculadora ---------------------------- */
+  if ($('#calc')) {
+    const times = $('#c-times'), mins = $('#c-min');
+    const count = () => {
+      const total = times.value * mins.value * 22; // minutos em 22 dias úteis
+      const h = Math.floor(total / 60), m = total % 60;
+      const days = (total / 480).toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+      $('#o-times').textContent = times.value;
+      $('#o-min').textContent = mins.value;
+      $('#c-hours').textContent = h ? `${h}h${m ? String(m).padStart(2, '0') : ''}` : `${m} min`;
+      $('#c-days').textContent = total < 480 ? 'Menos de um dia de trabalho de 8 horas.' : `Cerca de ${days} ${total < 960 ? 'dia' : 'dias'} de trabalho de 8 horas.`;
+      [times, mins].forEach((r) => r.style.setProperty('--v', (r.value - r.min) / (r.max - r.min) * 100 + '%'));
+    };
+    [times, mins].forEach((r) => r.addEventListener('input', count));
+    count();
   }
 
   /* ------------------------------- Partes ------------------------------- */
