@@ -8,6 +8,7 @@ Landing page comercial, em HTML, CSS e JavaScript puros. Sem build e sem bibliot
 | `styles.css` | Visual e animações. As cores ficam no topo do arquivo |
 | `main.js` | Interações. WhatsApp, e-mail e mensagem padrão ficam no topo do arquivo |
 | `assets/` | Foto, ícone e imagem de prévia (`og.jpg`) |
+| `robots.txt` e `sitemap.xml` | Orientam os buscadores. Atualize a data do sitemap quando o conteúdo mudar |
 
 As animações rodam para todos os visitantes, com a opção "Pausar animações" no rodapé.
 
